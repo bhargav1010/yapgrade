@@ -1,0 +1,362 @@
+/* All movement lives here. Nothing in this file is needed to use the app:
+   people who ask their computer for less motion get the same screens, standing still. */
+
+@layer components {
+  /* Looks (no movement) */
+  .topic-row, .topic-card, .btn, .yap-button, .pick { position: relative; }
+  .topic-card { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 18px;
+                text-align: left; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); }
+  .topic-card:hover, .topic-card:focus-visible { border-color: var(--color-ink); box-shadow: 5px 6px 0 var(--color-accent); }
+  .stage { --doodle-fill: #fff; background: var(--blend); border-radius: 24px; }
+  .bubble { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px;
+            padding: 14px 16px 14px 24px; border: 2px solid var(--color-ink); border-radius: 24px; background: var(--color-surface); }
+  /* The bubble's tail, pointing at the character. */
+  .bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit;
+                    border: solid var(--color-ink); border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
+  .bubble:hover, .bubble:focus-visible, .bubble.is-picked { background: linear-gradient(100deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 38%, #fff) 45%, color-mix(in srgb, var(--color-warm) 55%, #fff)); }
+  .bubble:hover::before, .bubble:focus-visible::before, .bubble.is-picked::before { background: var(--color-accent); }
+  .bubble-go { flex: none; border-radius: 999px; background: var(--night); color: #fff; padding: 6px 16px; font-weight: 700; font-size: 14px; }
+  /* Topic icons: line drawings on a blob of the theme gradient, like the characters. */
+  .glyph { position: relative; display: grid; flex: none; place-items: center; aspect-ratio: 1; container-type: inline-size; }
+  .glyph::before { content: ""; position: absolute; inset: 8%; border-radius: 47% 53% 58% 42% / 52% 44% 56% 48%; background: var(--blob, var(--blend)); }
+  .stage .glyph { --blob: #fff; }
+  /* Neighbours get different colours of the same gradient. */
+  li:nth-child(3n + 2) > .topic-row { --blob: linear-gradient(160deg, var(--color-warm), color-mix(in srgb, var(--color-warm) 50%, #fff) 45%, color-mix(in srgb, var(--color-accent) 62%, #fff)); }
+  li:nth-child(3n) > .topic-row { --blob: linear-gradient(200deg, color-mix(in srgb, var(--color-accent) 34%, #fff), var(--color-accent)); }
+  .glyph-char { position: relative; font-family: "Noto Emoji"; font-variant-emoji: text; font-size: 56cqw; line-height: 1; }
+
+  .topic-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; min-height: 72px; padding: 8px 14px 8px 10px; text-align: left;
+               font-weight: 700; line-height: 1.25; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); }
+  @media (max-width: 639px) { .topic-row { gap: 8px; padding-inline: 8px; font-size: 14px; } }
+  .topic-row:hover, .topic-row:focus-visible { border-color: var(--color-ink); background: linear-gradient(135deg, #fff 40%, color-mix(in srgb, var(--color-accent) 24%, #fff) 75%, color-mix(in srgb, var(--color-warm) 38%, #fff)); box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--color-accent) 45%, rgb(0 0 0 / 40%)); }
+
+  /* On a computer the home screen fills the window, and only the list of topics scrolls. */
+  .topic-list { margin-inline: -8px; padding: 0 8px 32px; }
+  .topic-list ul { padding-top: 8px; } /* room for a card to lift without touching the heading */
+  .topic-heading { position: sticky; top: 68px; z-index: 1; margin-inline: -8px; padding: 14px 8px 4px; background: var(--color-page); }
+  @media (min-width: 1024px) {
+    .home-fit { display: flex; flex-direction: column; height: calc(100dvh - 69px); min-height: 660px; margin-block: -32px; padding-top: 20px; }
+    .home-fit .contents-fit { display: flex; flex: 1; min-height: 0; }
+    .home-fit .home-topics { display: flex; flex: 1; min-width: 0; flex-direction: column; min-height: 0; }
+    .topic-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); } /* scrollbar at the window edge */
+    .topic-heading { top: 0; }
+  }
+
+  /* Yap's button in the header: the robot peeks out over the edge. */
+  .yap-button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 2px 18px 2px 10px; border: 2px solid var(--color-ink);
+                border-radius: 999px; background: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 22%, #fff), #fff 45%, color-mix(in srgb, var(--color-warm) 42%, #fff)); font-weight: 700; white-space: nowrap; }
+  .close-topic { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
+  .close-topic:hover { background: var(--color-surface); }
+  /* Top left of the chat, under the header. */
+  .chat-back { position: absolute; z-index: 1; top: 16px; left: 0; }
+
+  /* The conversation: messages scroll, the box to type in stays put. */
+  .talk { display: flex; flex-direction: column; height: calc(100dvh - 69px); max-width: 780px; margin: -32px auto; }
+  @media (max-width: 1023px) { .talk { padding-top: 64px; } } /* no free space beside the chat, so it starts below the back button */
+  /* Before the first message, the box sits right under the welcome, in the middle of the screen. */
+  .talk-empty { justify-content: center; padding-bottom: 18dvh; } /* a little above the middle */
+  .talk-empty .talk-log { flex: 0 1 auto; padding-bottom: 20px; }
+  .talk-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px calc(50vw - 50%); margin-inline: calc(50% - 50vw); } /* as wide as the window, so the scrollbar never covers the messages */
+  .say { width: fit-content; max-width: 85%; padding: 10px 16px; border-radius: 20px; overflow-wrap: anywhere; }
+  .say-me { margin-left: auto; border-bottom-right-radius: 4px; background: var(--night); color: #fff; }
+  .say-yap { border: 2px solid var(--color-ink); border-bottom-left-radius: 4px; background: var(--color-surface); }
+
+  /* The rolling words in the home description. They share one spot; only the first shows without motion. */
+  .pitch-words { display: inline-grid; justify-items: center; overflow: hidden; vertical-align: bottom; padding: 0 12px; border-radius: 999px;
+                 background: linear-gradient(100deg, var(--color-accent), var(--color-mid), var(--color-warm), var(--color-mid), var(--color-accent)) 0 0 / 300% 100%;
+                 color: var(--color-ink); font-weight: 700; white-space: nowrap; }
+  .pitch-words > span { grid-area: 1 / 1; }
+  .pitch-words > span + span { opacity: 0; }
+
+  /* The language menu in the header. */
+  .language { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 7px; border: 1px solid var(--color-line);
+              border-radius: 999px; background: var(--color-surface); font-weight: 700; white-space: nowrap; }
+  @media (max-width: 639px) { .language { gap: 6px; padding-right: 10px; } }
+  @media (max-width: 379px) { .language { padding-right: 7px; } .language-arrow { display: none; } .yap-button { gap: 4px; padding-right: 12px; } }
+  .language:hover, .language[aria-expanded="true"] { border-color: var(--color-ink); }
+  .language[aria-expanded="true"] .language-arrow { transform: rotate(180deg); }
+  .language-badge { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--blend); font-size: 14px; font-weight: 700; line-height: 1; }
+  .language-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: 248px; padding: 10px; border: 1px solid var(--color-line); border-radius: 22px;
+                   background: var(--color-surface); box-shadow: 0 20px 44px -14px color-mix(in srgb, var(--color-ink) 38%, transparent); }
+  .language-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px 6px 8px; border-radius: 14px; text-align: left; line-height: 1.3; }
+  .language-item:hover, .language-item:focus-visible { background: color-mix(in srgb, var(--color-accent) 20%, #fff); }
+  .language-item:focus-visible { outline-offset: -2px; }
+  .language-item[aria-checked="true"] { background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 38%, #fff), color-mix(in srgb, var(--color-warm) 55%, #fff)); }
+
+  /* Learn and Improve: a pale track with a gradient thumb that slides under the chosen one. */
+  .mode { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 4px;
+          border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); }
+  .mode::before { content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 999px; background: var(--blend); }
+  .mode[data-mode="improve"]::before { transform: translateX(100%); }
+  .mode button { position: relative; min-height: 40px; padding: 4px 28px; border-radius: 999px; font-weight: 700; color: var(--color-muted); }
+  .mode button[aria-pressed="true"], .mode button:hover { color: var(--color-ink); }
+
+  /* A story. The sentence being read is marked in all three rows. */
+  .sentence { display: inline; border-radius: 6px; text-align: left; font-weight: inherit; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .sentence:hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+  .sentence[data-on="true"] { background: color-mix(in srgb, var(--color-warm) 75%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-warm) 75%, transparent); }
+  .word { width: 100%; height: 100%; padding: 12px 16px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); text-align: left; }
+  .word:hover, .word[data-on="true"] { border-color: var(--color-ink); background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 30%, #fff), color-mix(in srgb, var(--color-warm) 50%, #fff)); }
+
+  /* The lesson game */
+  .progress { flex: 1; height: 12px; overflow: hidden; border-radius: 999px; background: var(--color-line); }
+  .progress span { display: block; height: 100%; border-radius: 999px; background: var(--blend); transition: width 500ms cubic-bezier(.3, 1.3, .5, 1); }
+  .line-bubble { position: relative; min-width: 0; padding: 18px 24px; text-align: left; border: 2px solid var(--color-ink); border-radius: 24px; background: var(--color-surface); }
+  .line-bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit;
+                         border: solid var(--color-ink); border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
+  .word-ok { color: var(--color-success); }
+  .word-miss { text-decoration: underline wavy var(--color-error) 2px; text-underline-offset: 8px; }
+  .star { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: 1.8; stroke-linejoin: round; }
+  .star-on { fill: var(--color-warm); }
+  .pick { width: 100%; min-height: 56px; padding: 10px 20px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); font-size: 18px; font-weight: 700; }
+  .pick:not(:disabled):hover { border-color: var(--color-ink); background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 38%, #fff), color-mix(in srgb, var(--color-warm) 55%, #fff)); }
+  .pick[data-state="right"] { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); }
+  .pick[data-state="wrong"] { border-color: var(--color-error); background: var(--color-error-bg); color: var(--color-error); }
+  .pick[data-state="rest"] { opacity: .5; }
+  .voice-bars { display: flex; align-items: center; gap: 6px; height: 44px; }
+  .voice-bars i { width: 7px; border-radius: 9px; background: var(--color-ink); }
+
+  /* The voice orb: the button you speak to. --level (0 to 1) is set from the microphone volume. */
+  .orb { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 999px; }
+  .orb-blob { position: absolute; inset: -9px; border-radius: 47% 53% 58% 42% / 52% 44% 56% 48%; background: var(--blend); opacity: .9; }
+  .orb-blob + .orb-blob { inset: -17px; border-radius: 56% 44% 42% 58% / 45% 57% 43% 55%; background: linear-gradient(315deg, var(--color-accent), var(--color-mid) 50%, var(--color-warm)); opacity: .4; }
+  .orb-core { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 999px; background: var(--night); color: #fff;
+              box-shadow: inset 0 2px 3px rgb(255 255 255 / 28%), inset 0 -10px 20px rgb(0 0 0 / 35%), 0 14px 28px -12px var(--color-ink); }
+  .orb-bars { display: flex; align-items: center; gap: 5px; height: 48px; }
+  .orb-bars i { width: 6px; border-radius: 9px; background: linear-gradient(#fff, var(--color-accent)); }
+  .orb-bars i:nth-child(n + 4) { background: linear-gradient(#fff, var(--color-warm)); }
+  .orb:disabled { cursor: progress; }
+  /* Listening: the round button flattens into a line, and the line becomes the wave. */
+  .orb:is([data-state="starting"], [data-state="listening"]) {
+    width: min(320px, 100vw - 190px);
+    .orb-core { height: 3px; box-shadow: none; }
+    .orb-bars { opacity: 0; transform: scaleY(0); }
+    .orb-blob { inset: 26px 12px; border-radius: 999px; filter: blur(20px); opacity: .55; }
+    .orb-blob + .orb-blob { inset: 34px 60px; opacity: .5; }
+  }
+  .orb[data-state="listening"] .orb-core { opacity: 0; }
+  .orb-time, .orb-done { position: absolute; top: 50%; translate: 0 -50%; }
+  .orb-time { right: calc(100% - 12px); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .orb-done { left: calc(100% - 12px); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--night); color: #fff; }
+  .orb-done:hover { background: var(--blend); color: var(--color-ink); }
+  .orb-wave { position: absolute; inset: 0; margin: auto; width: 100%; height: 64px; color: var(--color-ink); }
+
+  .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
+
+  .doodle { overflow: visible; }
+  .doodle g, .doodle path { transform-origin: 60px 60px; }
+  .d-blink { transform-box: fill-box; transform-origin: center !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --- The home description: four words, 2.5 seconds each --- */
+  .pitch-words { animation: pitch-shine 9s linear infinite; }
+  .pitch-words > span { animation: pitch-roll 10s calc(var(--i) * 2.5s) cubic-bezier(.3, 1.3, .5, 1) infinite backwards; }
+  @keyframes pitch-shine { to { background-position: 150% 0; } }
+  @keyframes pitch-roll {
+    0% { opacity: 0; transform: translateY(100%); }
+    4%, 23% { opacity: 1; transform: none; }
+    27%, 100% { opacity: 0; transform: translateY(-100%); }
+  }
+
+  .mode::before { transition: transform 380ms cubic-bezier(.3, 1.4, .5, 1); }
+  .sentence { transition: background-color 200ms, box-shadow 200ms; }
+
+  /* --- The lesson game --- */
+  .star-on { animation: star-in 520ms calc(var(--i, 0) * 160ms + 100ms) cubic-bezier(.3, 1.8, .5, 1) both; }
+  @keyframes star-in { from { transform: scale(0) rotate(-140deg); } }
+  .is-talking { animation: talk-bob 420ms ease-in-out infinite alternate; }
+  @keyframes talk-bob { from { transform: rotate(-2.5deg); } to { transform: translateY(-7px) rotate(2.5deg); } }
+  .voice-bars[data-on="true"] i { animation: orb-bar 700ms calc(var(--i) * 90ms) ease-in-out infinite; }
+  .pick { transition: transform 200ms cubic-bezier(.3, 1.8, .5, 1); }
+  .pick:not(:disabled):hover { transform: translateY(-2px); }
+  .pick[data-state="right"] { animation: hooray 500ms ease-out; }
+  .pick[data-state="wrong"] { animation: nope 400ms ease-in-out; }
+  @keyframes hooray { 40% { transform: scale(1.06); } }
+  @keyframes nope { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+  /* --- The voice orb --- */
+  .orb-blob { animation: orb-turn 9s linear infinite, orb-swell 3.6s ease-in-out infinite; }
+  .orb-blob + .orb-blob { animation-duration: 14s, 4.8s; animation-direction: reverse, normal; }
+  .orb-bars i { animation: orb-bar 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * 130ms - 1.5s); }
+  .orb:not(:disabled):hover .orb-core { transform: scale(1.06); }
+  .orb:not(:disabled):hover .orb-bars i { animation-duration: 650ms; }
+  .orb:not(:disabled):active .orb-core { transform: scale(.9); }
+  /* Listening: circle, line, wave. The glow follows your voice. Writing it down: back to a circle, and the blobs whirl. */
+  .orb { transition: width 460ms cubic-bezier(.3, 1.25, .4, 1); }
+  .orb-core { transition: transform 320ms cubic-bezier(.3, 1.9, .5, 1), height 380ms cubic-bezier(.5, 0, .2, 1), opacity 200ms 380ms; }
+  .orb-bars { transition: opacity 140ms, transform 200ms; }
+  .orb-blob { transition: inset 420ms cubic-bezier(.4, 0, .2, 1), opacity 300ms, filter 300ms; }
+  .orb:is([data-state="starting"], [data-state="listening"]) .orb-blob { animation: none; scale: 1 calc(.8 + var(--level, 0) * 1.6); }
+  .orb-wave, .orb-time { animation: wave-in 260ms 340ms both; }
+  .orb-done { transition: transform 200ms cubic-bezier(.3, 1.8, .5, 1); animation: done-in 420ms 360ms cubic-bezier(.3, 1.8, .5, 1) both; }
+  .orb-done:hover { transform: scale(1.1); }
+  .orb-done:active { transform: scale(.92); }
+  @keyframes done-in { from { opacity: 0; scale: 0; rotate: -90deg; } }
+  @keyframes wave-in { from { opacity: 0; } }
+  .orb[data-state="writing"] .orb-blob { animation-duration: 1.6s, 1.6s; }
+  .orb[data-state="writing"] .orb-bars i { animation-duration: 800ms; }
+  @keyframes orb-turn { to { rotate: 1turn; } }
+  @keyframes orb-swell { 50% { scale: 1.07; } }
+  @keyframes orb-bar { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+
+  /* --- Arrivals --- */
+  .pop-in { animation: pop-in 480ms cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+
+  .marker { animation: draw 700ms 250ms ease-out both; }
+  .calm :is(.pop-in, .marker) { animation: none; }
+  @keyframes draw { from { background-size: 0 34%; } }
+
+  /* --- Buttons --- */
+  .btn { transition: transform 200ms cubic-bezier(.3, 1.8, .5, 1), border-color 150ms; }
+  .btn:not(:disabled):hover { transform: translateY(-2px); }
+  .btn:not(:disabled):active { transform: scale(.95); }
+  .btn:hover .dice { animation: roll 600ms ease-in-out; }
+  .btn:disabled .dice { animation: roll 500ms linear infinite; }
+  @keyframes roll { to { transform: rotate(360deg); } }
+
+
+  .logo-link:hover .logo-bar { animation: bars 500ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .logo-link:hover .logo-bar:nth-of-type(odd) { animation-delay: -250ms; }
+  @keyframes bars { from { transform: scaleY(.45); } to { transform: scaleY(1.35); } }
+
+  /* --- Topic cards and question bubbles --- */
+  .topic-card { transition: transform 260ms cubic-bezier(.3, 1.8, .5, 1), box-shadow 200ms, border-color 150ms; }
+  .topic-card:hover, .topic-card:focus-visible { transform: translate(-2px, -5px) rotate(-1.4deg); }
+  .pop-in:nth-child(even) > .topic-card:hover { transform: translate(-2px, -5px) rotate(1.4deg); }
+  .topic-card:active { transform: scale(.96); }
+  .bubble { transition: transform 240ms cubic-bezier(.3, 1.8, .5, 1), background-color 120ms; }
+  .bubble:hover, .bubble:focus-visible { transform: translateX(8px); }
+  .bubble.is-picked { transform: scale(1.03) rotate(-.6deg); }
+  .bubble:active { transform: scale(.98); }
+
+  /* These lift or tilt under the mouse. An invisible margin keeps hold of it, or the edge would move away and flicker. */
+  :is(.topic-row, .topic-card, .btn, .yap-button, .pick):not(:disabled):hover::after { content: ""; position: absolute; inset: -7px; border-radius: inherit; }
+  .bubble:hover::after { content: ""; position: absolute; inset: -4px -4px -4px -14px; border-radius: inherit; }
+
+  .topic-row { transition: transform 240ms cubic-bezier(.3, 1.8, .5, 1), box-shadow 200ms, border-color 150ms; }
+  .topic-row:hover, .topic-row:focus-visible { transform: translate(-1px, -3px) rotate(-.8deg); }
+  .topic-row:active { transform: scale(.96); }
+  /* --- Yap the robot --- */
+  .bot-head { transform-origin: 80px 100px; animation: bot-tilt 5s ease-in-out infinite; }
+  .bot-antenna { transform-origin: 80px 34px; animation: wobble 2.4s ease-in-out infinite; }
+  .bot-eyes { transform-origin: 80px 62px; animation: bot-look 5s ease-in-out infinite; }
+  .bot-arm { transform-origin: 112px 124px; animation: bot-wave 3.4s ease-in-out infinite; }
+  .yap-button { transition: transform 240ms cubic-bezier(.3, 1.9, .5, 1), background-color 150ms; }
+  .yap-button:hover { transform: translateY(-2px) rotate(-1.5deg); }
+  .yap-button:active { transform: scale(.95); }
+  .yap-button:hover .bot-head { animation: nod-fast 500ms ease-in-out infinite alternate; }
+  .yap-button:hover .bot-antenna { animation-duration: 400ms; }
+  .close-topic { transition: transform 260ms cubic-bezier(.3, 1.8, .5, 1); }
+  .close-topic:hover { transform: rotate(90deg); }
+  @keyframes bot-tilt { 0%, 55%, 100% { transform: none; } 62%, 78% { transform: rotate(-7deg); } 86% { transform: rotate(4deg); } }
+  @keyframes bot-look { 0%, 12%, 100% { transform: none; } 18%, 34% { transform: translateX(-7px); } 40%, 54% { transform: translateX(7px); } 60%, 90% { transform: none; } 95% { transform: scaleY(.1); } }
+  @keyframes bot-wave { 0%, 50%, 100% { transform: none; } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(8deg); } }
+  @keyframes nod-fast { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  .act:is(:hover, :focus-visible, .stage) .glyph-char { animation: jig 1.5s ease-in-out infinite; }
+  .act:is(:hover, :focus-visible, .stage) .glyph::before { animation: blob 3s ease-in-out infinite; }
+  @keyframes jig { 0%, 100% { transform: none; } 20% { transform: translateY(-9%) rotate(-10deg); } 45% { transform: translateY(0) rotate(8deg) scale(1.08, .94); } 70% { transform: translateY(-5%) rotate(-5deg); } }
+  @keyframes blob { 50% { border-radius: 58% 42% 45% 55% / 44% 57% 43% 56%; transform: rotate(16deg); } }
+
+  /* --- The two home characters --- */
+  .c-bubble { animation: bob 3.4s ease-in-out infinite; }
+  .language-arrow { transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1); }
+  .language-menu { transform-origin: 85% 0; animation: menu-in 260ms cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(.94); } }
+  .c-arm { transform-origin: 98px 244px; animation: wave 3.6s ease-in-out infinite; }
+  .c-head { transform-origin: 141px 230px; animation: nod 2.4s ease-in-out infinite; }
+  .c-dot { animation: typing 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * 160ms); }
+  .c-blink, .d-blink { animation: blink 4.6s infinite; }
+  .c-blink { transform-box: fill-box; transform-origin: center; }
+  @keyframes bob { 50% { transform: translateY(-7px) rotate(-1deg); } }
+  @keyframes wave { 0%, 45%, 100% { transform: rotate(0); } 8%, 24%, 40% { transform: rotate(-13deg); } 16%, 32% { transform: rotate(9deg); } }
+  @keyframes nod { 50% { transform: rotate(4deg) translateY(3px); } }
+  @keyframes typing { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-10px); } }
+  @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+  /* Not everyone blinks at once. */
+  .pop-in:nth-child(3n) .d-blink { animation-delay: -1.3s; }
+  .pop-in:nth-child(3n + 1) .d-blink { animation-delay: -2.9s; }
+
+  /* --- Topic characters: they perform on hover, on keyboard focus, and on their own screen --- */
+  .act:is(:hover, :focus-visible, .stage) {
+    .d-spin { animation: roll 7s linear infinite; }
+    .d-drop { animation: drop 2.8s ease-in-out infinite; }
+    .d-shiver { animation: shiver 900ms ease-in-out infinite; }
+    .d-sweat { animation: sweat 1.3s ease-in infinite; }
+    .d-steam path { animation: steam 1.8s ease-in-out infinite; }
+    .d-steam path:nth-child(2) { animation-delay: -.6s; }
+    .d-steam path:nth-child(3) { animation-delay: -1.2s; }
+    .d-tilt { transform-origin: 60px 104px; animation: sway 1.6s ease-in-out infinite; }
+    .d-ring { transform-origin: 60px 44px; animation: ring 1.4s ease-in-out infinite; }
+    .d-flash { animation: flash .7s ease-in-out infinite; }
+    .d-fly { animation: fly 2.2s ease-in-out infinite; }
+    .d-wind { animation: wind 900ms linear infinite; }
+    .d-swing { transform-origin: 60px 20px; animation: sway 1.4s ease-in-out infinite; }
+    .d-drip { transform-origin: 78px 74px; animation: drip 1.6s ease-in infinite; }
+    .d-wobble { transform-origin: 60px 34px; animation: wobble 700ms ease-in-out infinite; }
+    .d-look { animation: look 2.6s ease-in-out infinite; }
+    .d-page { transform-origin: 60px 40px; animation: page 1.8s ease-in-out infinite; }
+    .d-float { transform-origin: 58px 110px; animation: float 2.4s ease-in-out infinite; }
+    .d-late { animation-delay: -1.2s; }
+  }
+  @keyframes drop { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: translateY(var(--dy, 5px)); } }
+  @keyframes shiver { 0%, 40%, 100% { transform: none; } 10%, 30% { transform: translateX(-2px) rotate(-2deg); } 20% { transform: translateX(2px) rotate(2deg); } }
+  @keyframes sweat { from { opacity: 0; transform: translateY(-6px); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(26px); } }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(9px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  @keyframes ring { 0%, 50%, 100% { transform: none; } 8%, 24%, 40% { transform: translateY(-8px) rotate(-7deg); } 16%, 32% { transform: translateY(-8px) rotate(7deg); } }
+  @keyframes flash { 50% { opacity: .15; } }
+  @keyframes fly { 0%, 100% { transform: translateY(3px) rotate(3deg); } 50% { transform: translateY(-7px) rotate(-6deg); } }
+  @keyframes wind { from { opacity: 0; transform: translateX(12px); } 40% { opacity: 1; } to { opacity: 0; transform: translateX(-12px); } }
+  @keyframes drip { 0% { transform: scaleY(.2); } 70%, 100% { transform: scaleY(1.3); } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+  @keyframes look { 0%, 20%, 100% { transform: none; } 30%, 50% { transform: translateX(-5px); } 60%, 85% { transform: translateX(6px); } }
+  @keyframes page { 0%, 100% { transform: none; } 50% { transform: scaleX(-1); } }
+  @keyframes float { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-5px); } }
+
+  /* --- Feedback --- */
+  .fix { display: inline-block; line-height: 1.4; animation: fix 420ms cubic-bezier(.3, 1.9, .5, 1) both; animation-delay: calc(500ms + var(--i, 0) * 140ms); }
+  @keyframes fix { from { opacity: 0; transform: scale(.5) rotate(-6deg); } }
+  .confetti { display: block; }
+  .confetti i { position: absolute; top: -14px; left: calc(var(--x) * 1%); width: 9px; height: 14px; border-radius: 3px; background: var(--color-accent);
+                animation: fall 1.9s calc(var(--i) * 45ms) ease-in both; }
+  .confetti i:nth-child(3n) { background: var(--color-ink); border-radius: 50%; height: 9px; }
+  .confetti i:nth-child(3n + 1) { background: var(--color-success); }
+  @keyframes fall { 80% { opacity: 1; } to { opacity: 0; transform: translate(calc((var(--x) - 50) * .8px), 340px) rotate(540deg); } }
+}
+
+/* The header stays put, above everything that moves. */
+.site-header { view-transition-name: site-header; background: color-mix(in srgb, var(--color-page) 72%, transparent); backdrop-filter: blur(14px) saturate(1.4); }
+::view-transition-group(site-header) { z-index: 3; }
+
+/* --- Into the chat and back: Yap hops across the screen while the page changes behind --- */
+::view-transition-group(yap) { z-index: 5; animation-duration: 720ms; animation-timing-function: cubic-bezier(.45, .05, .25, 1); }
+::view-transition-image-pair(yap) { animation: hop 720ms cubic-bezier(.35, 0, .35, 1) both; }
+::view-transition-old(yap), ::view-transition-new(yap) { width: 100%; height: 100%; object-fit: contain; animation-duration: 260ms; animation-delay: 200ms; }
+[data-hop]::view-transition-old(root) { animation: page-out 260ms ease-in both; }
+[data-hop]::view-transition-new(root) { animation: page-in 520ms 200ms cubic-bezier(.2, .8, .2, 1) both; }
+[data-hop="out"]::view-transition-new(root) { --from: -28px; }
+@keyframes hop {
+  0% { transform: scale(1.15, .8); }
+  12% { transform: translateY(-14px) scale(.92, 1.12); }
+  45% { transform: translateY(-70px) rotate(-14deg) scale(1.08); }
+  82% { transform: translateY(0) rotate(4deg) scale(1.12, .86); }
+  92% { transform: translateY(-8px) scale(.97, 1.04); }
+  100% { transform: none; }
+}
+@keyframes page-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(var(--from, 28px)); } }
+
+/* --- Opening and closing a topic: the card grows, the rest gets out of the way --- */
+::view-transition-group(.morph) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.3, 1.25, .4, 1); z-index: 2; }
+::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; overflow: clip; border-radius: 20px; }
+::view-transition-old(.hero-away) { animation: hero-away 320ms cubic-bezier(.5, -.4, .8, .6) both; }
+::view-transition-new(.hero-back) { animation: hero-away 420ms cubic-bezier(.3, 1.3, .5, 1) reverse both; }
+::view-transition-old(.cards-away) { animation: cards-away 240ms ease-in both; }
+::view-transition-new(.cards-back) { animation: cards-away 360ms ease-out reverse both; }
+@keyframes hero-away { to { opacity: 0; transform: translateY(-120px) scale(.9); } }
+@keyframes cards-away { to { opacity: 0; transform: translateY(50px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

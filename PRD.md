@@ -1,0 +1,134 @@
+# PRD: Daily English Speaking Coach (local MVP)
+
+## 1. Goal
+Help me speak richer, clearer, more natural English through daily practice.
+Loop: pick a question, speak, check transcript, get feedback, try again.
+
+## 2. Users
+Me and one friend. It runs locally first. No login, no database.
+
+## 3. Screens
+**Home**
+- Greeting with my name (asked once, saved in the browser) and a short description
+- "How's your day going?" free talk card
+- "Ask your own topic" text field
+- Search across topics and questions
+- 1,000+ topics with icons in one scrolling list. A card opens its 5 questions
+- Sticky header. Chat, opened by the robot in the header: writes questions for any topic, corrects messages
+
+**Practice**
+- Question, level (Beginner, Intermediate, Advanced), suggested duration (30, 60, 90 s)
+- Record, Stop, Play, Re-record, Transcribe
+- Editable transcript, then "Get feedback"
+- Left: original, corrected, polished (more natural and richer)
+- Right: up to 4 mistakes, each with original, improved, explanation, example
+- One strength and one next step
+- "Try again" (same question) and "Next question"
+
+**Learning another language** (Hindi, Telugu; menus stay in English)
+- For complete beginners: a situation in English, the line in the language, how it sounds in English letters
+- Listen (normal or slow), say it back, get up to 3 stars, then a short listening round
+- Best stars for each situation are saved in the browser
+
+**History**
+- Past rounds grouped by day, with a daily streak and a delete button
+
+## 4. Rules
+- Recording stops at 120 s. Reject empty transcripts
+- Audio is never saved; temporary files are deleted
+- Keep my meaning. Never add facts
+- Valid Indian and British English is not a mistake
+- Casual talk stays casual
+- No mistakes is a valid result: show a short positive message
+- Level changes the duration and the depth of feedback
+- No accent or confidence scoring. Lesson stars only check which words were heard
+- Show clear errors: mic blocked, service not running, invalid AI reply
+
+## 5. Design
+| Token | Value |
+|---|---|
+| Background | #F5F9F9 |
+| Surface | #FFFFFF |
+| Text / Muted | #0F1618 / #575C5D |
+| Primary | #0F1618 |
+| Accent (highlighter, characters) | gradient from #7FDAEA through #BDEAE8 to #FFE993 |
+| Error | #A3203A on #FCE4E8 |
+| Success | #0B5A6B on #DFEAEC (deep teal) |
+| Border | #DDDEDF |
+
+Lato for headings and body. Minimum text 14 px.
+12 px card corners, pill buttons and fields, no heavy shadows. Works on desktop and mobile widths.
+Mark mistakes with strikethrough and arrows, not colour alone.
+
+## 6. Stack
+| Need | Choice |
+|---|---|
+| App | Next.js (App Router), React, TypeScript, Tailwind |
+| Recording | MediaRecorder |
+| Speech to text | Gemini (online, free key) |
+| Coach | Gemini (online, free key) |
+| Voice | Gemini (online, free key) |
+| Validation | Zod |
+| Storage | localStorage |
+
+Later, optional: Vercel deployment with an access code.
+
+## 7. Flow
+Browser → POST /api/transcribe → Gemini (16 kHz mono WAV, made in the browser)
+Browser → POST /api/analyze → Gemini (JSON schema) → Zod check → browser
+
+## 8. AI response
+```json
+{
+  "corrected": "string",
+  "polished": "string",
+  "items": [
+    {
+      "category": "grammar | vocabulary | structure | expression | communication",
+      "type": "error | style",
+      "original": "exact phrase from the transcript",
+      "improved": "string",
+      "explanation": "one simple sentence",
+      "example": "string"
+    }
+  ],
+  "strength": "string",
+  "nextStep": "string"
+}
+```
+
+## 9. Starter questions
+**Daily life:** What did you do this morning? / How do you usually spend your weekend? / What habit would you like to build? / Describe your neighbourhood. / What made you happy recently?
+
+**Job interviews:** Tell me about yourself. / What are your strengths? / Describe a challenging project. / Why do you want this job? / Where do you see yourself in five years?
+
+**Workplace:** What are you working on today? / How would you ask for more time on a task? / Describe a disagreement with a teammate. / How would you ask for help? / Give an update on a delayed task.
+
+**Client meetings:** Introduce yourself to a new client. / Explain your project's progress. / How would you handle an unhappy client? / Explain why a deadline must move. / How would you politely refuse a request?
+
+**Travel:** Describe a memorable trip. / Where would you like to visit, and why? / Ask for directions to a station. / Check in at a hotel. / Explain a problem with your booking.
+
+**Food and shopping:** What is your favourite dish? / Order a meal at a restaurant. / Explain how to cook something simple. / Return a faulty product. / Compare online and in-store shopping.
+
+**Technology:** Which app do you use most? / Explain your job to a child. / How has AI changed your work? / Describe a bug you fixed. / Should people limit screen time?
+
+**Education and learning:** What are you learning now? / Why are you improving your English? / Describe a teacher you remember. / How do you learn a new skill? / Are online courses effective?
+
+**Social conversations:** Introduce yourself at a party. / Describe a close friend. / What movie did you enjoy recently? / How would you invite someone to dinner? / What do you do to relax?
+
+**Public speaking:** Give a one-minute talk about your hobby. / Persuade us to exercise daily. / Describe a person who inspires you. / Share a lesson from a mistake. / What would you change about your city?
+
+## 10. Not in this version
+Login, database, follow-up questions, spoken AI replies, live transcription,
+pronunciation scoring, LangChain, payments.
+
+## 11. Done when
+I can pick a question or free talk, record, fix the transcript, see corrections and
+mistakes, try again, and find the round in History, all running on my Mac.
+
+## 12. Mac setup
+```bash
+brew install node
+npm install
+npm run dev      # needs GEMINI_API_KEY in .env.local
+```

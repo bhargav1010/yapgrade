@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { LANGUAGE_IDS, type LanguageId } from "./languages";
+import type { Line } from "./lessons";
+
+// One Zod schema gives us both runtime validation and the TypeScript type.
+// A TypeScript interface alone disappears at runtime, so it cannot check an AI reply.
+export const feedbackSchema = z.object({
+  corrected: z.string(),
+  polished: z.string(),
+  meaning: z.string(), // "polished" in English, when you practise another language
+  items: z
+    .array(
+      z.object({
+        category: z.enum(["grammar", "vocabulary", "structure", "expression", "communication"]),
+        type: z.enum(["error", "style"]),
+        original: z.string(),
+        improved: z.string(),
+        explanation: z.string(),
+        example: z.string(),
+      }),
+    )
+    .max(4),
+  // Richer words and phrases to use in place of plain ones.
+  words: z
+    .array(z.object({ original: z.string(), alternatives: z.array(z.string()).max(3), example: z.string() }))
+    .max(5),
+  strength: z.string(),
+  nextStep: z.string(),
+});
+
+// What the model fills in after the mistakes are fixed. lib/ai/analyze.ts turns it into the feedback above.
+export const reviewSchema = feedbackSchema.pick({ polished: true, meaning: true, words: true, strength: true, nextStep: true }).extend({
+  style: z
+    .array(z.object({ original: z.string(), improved: z.string(), explanation: z.string(), example: z.string() }))
+    .max(2),
+});
+
+export type Feedback = z.infer<typeof feedbackSchema>;
+
+// What the browser may send to /api/analyze. Never trust a request body.
+export const analyzeRequestSchema = z.object({
+  question: z.string().trim().min(1).max(200),
+  level: z.enum(["beginner", "intermediate", "advanced"]),
+  transcript: z.string().trim().min(1).max(3000),
+  freeTalk: z.boolean(),
+  language: z.enum(LANGUAGE_IDS),
+});
+
+export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
+
+// What the browser may send to /api/chat: the recent messages, ending with the user's.
+export const chatRequestSchema = z.object({
+  language: z.enum(LANGUAGE_IDS),
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(1200) }))
+    .min(1)
+    .max(12)
+    .refine((m) => m[m.length - 1].role === "user" && m[m.length - 1].content.length <= 500),
+});
+
+export const questionsRequestSchema = z.object({
+  language: z.enum(LANGUAGE_IDS).exclude(["en"]),
+  questions: z.array(z.string().trim().min(1).max(200)).min(1).max(10),
+});
+
+export type ChatRequest = z.infer<typeof chatRequestSchema>;
+
+// One word that was said wrong. "said" and "right" are spelled by sound, like WENZ-day.
+export type Sound = { word: string; said: string; right: string; tip: string };
+
+export type StoryIdea = { title: string; about: string };
+
+export type ChatReply = {
+  reply: string;
+  meaning: string; // the reply in English, when you practise another language
+  corrected: string; // "" when there was nothing to fix
+  sayIt: boolean; // you typed in English: "corrected" is how to say it, not a list of fixes
+  tip: string;
+  topic: string; // what you want to talk about, or "" if you have not said yet
+  questions: string[]; // written for that topic, whatever it is
+  meanings: string[]; // the questions in English, when you practise another language
+  ideas: string[]; // topics to choose from when there is none yet
+  teach: LanguageId; // the language of "stories" and "phrase", which need not be the one you chat in
+  stories: StoryIdea[]; // when you want to learn: stories to pick from
+  phrase: Line | null; // when you ask how to say something
+};
