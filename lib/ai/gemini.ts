@@ -8,7 +8,8 @@ export class CoachError extends Error {}
 // GEMINI_MODEL in .env.local puts another one in front.
 export const TEXT_MODELS = [...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []), "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 // For pronunciation, the older light model hears single sounds better than the newer one. It also has its own free limit.
-export const LISTEN_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+// It is there twice: when both are busy, a second go often works.
+export const LISTEN_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 export const VOICE_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"];
 
 const URL = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -31,7 +32,10 @@ export async function askGoogle(models: string[], body: object, timeout = 45_000
         body: JSON.stringify(body),
       });
     } catch (error) {
-      if (error instanceof Error && error.name === "TimeoutError") continue; // slow today: try the next one
+      if (error instanceof Error && error.name === "TimeoutError") {
+        console.error("Gemini", model, `did not answer in ${timeout / 1000} seconds`);
+        continue; // slow today: try the next one
+      }
       throw new CoachError("Could not reach Gemini. Check your internet connection and try again.");
     }
     if (res.ok) {

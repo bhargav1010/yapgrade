@@ -2,24 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Sound } from "@/lib/schema";
+import type { SoundCheck } from "@/lib/sounds";
 import { isReady, Player } from "@/lib/voice";
 
 // How your words sounded. "job" is the check that is already running (see lib/sounds.ts).
-export default function Sounds({ job, brief }: { job: Promise<Sound[] | null>; brief?: boolean }) {
-  const [words, setWords] = useState<Sound[] | null | "wait">("wait");
+export default function Sounds({ job, brief }: { job: SoundCheck; brief?: boolean }) {
+  const [words, setWords] = useState<Sound[] | null>(null); // null = still checking
+  const [problem, setProblem] = useState(""); // why it could not be checked
   const [loading, setLoading] = useState(""); // the word whose voice is being made
   const [voiceError, setVoiceError] = useState("");
   const player = useRef(new Player());
 
+  const show = (found: Sound[] | string) => (typeof found === "string" ? setProblem(found) : setWords(found));
+
+  async function again() {
+    setProblem("");
+    show(await job.again());
+  }
+
   useEffect(() => {
     const p = player.current;
     let here = true;
-    job.then((found) => { if (here) setWords(found); });
+    job.first.then((found) => { if (here) show(found); });
     return () => { here = false; p.stop(); };
   }, [job]);
 
   async function listen(index: number, slow = false) {
-    if (!words || words === "wait") return;
+    if (!words) return;
     const script = words.map((w) => w.word); // one recording for all of them
     setVoiceError("");
     setLoading(isReady(script) ? "" : words[index].word);
@@ -31,17 +40,20 @@ export default function Sounds({ job, brief }: { job: Promise<Sound[] | null>; b
     setLoading("");
   }
 
-  const some = Array.isArray(words) && words.length > 0;
-  if (brief && !some) return words === "wait" ? <p role="status" className="mt-2 text-muted">Checking your pronunciation…</p> : null;
+  const checking = !words && !problem;
+  const some = words !== null && words.length > 0;
+  if (brief && checking) return <p role="status" className="mt-2 text-muted">Checking your pronunciation…</p>;
+  if (brief && words && !some) return null;
 
   return (
     <section className={`card pop-in p-5 text-left sm:p-6 ${brief ? "mx-auto mt-4 max-w-md" : "mt-6"}`}>
       <h2 className="text-2xl">Pronunciation</h2>
       <div role="status">
-        {words === "wait" && <p className="mt-2 text-muted">Listening to how you said it…</p>}
-        {words === null && <p className="mt-2 text-muted">I could not check your pronunciation this time.</p>}
-        {Array.isArray(words) && !some && <p className="mt-2 text-success">✓ I did not hear any words to fix.</p>}
+        {checking && <p className="mt-2 text-muted">Listening to how you said it…</p>}
+        {problem && <p className="mt-2 text-muted">I could not check it this time. {problem}</p>}
+        {words && !some && <p className="mt-2 text-success">✓ I did not hear any words to fix.</p>}
       </div>
+      {problem && <button className="btn btn-secondary mt-3" onClick={again}>Check again</button>}
       {some && (
         <ul className="divide-y divide-line">
           {words.map((w, i) => (

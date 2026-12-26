@@ -26,7 +26,7 @@ export async function pronounce(wav: Buffer, text: string): Promise<Sound[]> {
   const out = await askForJson([
     { role: "system", content: SYSTEM },
     { role: "user", content: `The text: ${text}`, audio: wav.toString("base64") },
-  ], schema, { temperature: 0, models: LISTEN_MODELS, timeout: 25_000 });
+  ], schema, { temperature: 0, models: LISTEN_MODELS, timeout: 20_000 });
 
   const seen = new Set<string>();
   return out.words

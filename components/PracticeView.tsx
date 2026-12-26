@@ -9,8 +9,8 @@ import Thinking from "./Thinking";
 import TopicIcon from "./TopicIcon";
 import { useLanguage } from "@/lib/useLanguage";
 import type { Level } from "@/lib/levels";
-import type { Feedback, Sound } from "@/lib/schema";
-import { checkSounds } from "@/lib/sounds";
+import type { Feedback } from "@/lib/schema";
+import { checkSounds, type SoundCheck } from "@/lib/sounds";
 import type { Topic } from "@/lib/topics";
 
 type Props = {
@@ -33,7 +33,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Feedback | null>(null);
-  const [sounds, setSounds] = useState<Promise<Sound[] | null> | null>(null); // English only
+  const [sounds, setSounds] = useState<SoundCheck | null>(null); // English only
   const [round, setRound] = useState(0); // a new round gives a fresh recorder
 
   function clear() {

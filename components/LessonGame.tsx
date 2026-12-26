@@ -8,9 +8,8 @@ import Sounds from "./Sounds";
 import Stars from "./Stars";
 import type { Language } from "@/lib/languages";
 import type { Lesson } from "@/lib/lessons";
-import type { Sound } from "@/lib/schema";
 import { score, type Score } from "@/lib/score";
-import { checkSounds } from "@/lib/sounds";
+import { checkSounds, type SoundCheck } from "@/lib/sounds";
 import { saveStars } from "@/lib/useStars";
 import { isReady, Player } from "@/lib/voice";
 
@@ -30,7 +29,7 @@ export default function LessonGame({ lesson, language, onClose, onNext, back = "
   const [earned, setEarned] = useState<number[]>([]); // best stars for each step
   const [result, setResult] = useState<Score | null>(null);
   const [heard, setHeard] = useState("");
-  const [sounds, setSounds] = useState<Promise<Sound[] | null> | null>(null); // English only
+  const [sounds, setSounds] = useState<SoundCheck | null>(null); // English only
   const [choice, setChoice] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false); // the voice is still being made
