@@ -16,7 +16,7 @@ root = Path(__file__).resolve().parent.parent
 fonts = root / "app/fonts"
 whole = root / "node_modules/@fontsource/noto-emoji/files/noto-emoji-emoji-400-normal.woff2"
 JOIN, STYLE = 0x200D, 0xFE0F  # characters that join emoji together, or pick a style. Both files need them.
-FIRST = 80  # as many topics as HomeExplorer draws at first (STEP)
+FIRST = 80  # a few more topics than HomeExplorer draws at first (STEP)
 
 known = set(TTFont(whole).getBestCmap())
 text = "".join(p.read_text() for folder in ("lib", "components") for p in (root / folder).rglob("*.ts*"))
@@ -31,7 +31,8 @@ if "--check" in sys.argv:
 code = f"""import {{ TOPICS }} from "./lib/topics"; import {{ LANGUAGE_IDS }} from "./lib/languages"; import {{ lessonsFor }} from "./lib/lessons";
 console.log(JSON.stringify([...TOPICS.slice(0, {FIRST}).map((t) => t.icon ?? ""), ...LANGUAGE_IDS.flatMap((l) => lessonsFor(l).map((x) => x.icon))]))"""
 out = subprocess.run(["npx", "tsx", "-e", code], cwd=root, capture_output=True, text=True, check=True).stdout
-first = {ord(c) for icon in json.loads(out) for c in icon} & used
+ways = "".join(re.findall(r'icon: "([^"]+)"', (root / "components/WaysToPractise.tsx").read_text()))  # the first cards of Improve
+first = {ord(c) for icon in [*json.loads(out), ways] for c in icon} & used
 
 # An icon made of several emoji only works when all its parts are in one file.
 joined = [{ord(c) for c in m} & used for m in re.findall(r"[^\s\u200d]\ufe0f?(?:\u200d[^\s\u200d]\ufe0f?)+", text) if ord(m[0]) in used]

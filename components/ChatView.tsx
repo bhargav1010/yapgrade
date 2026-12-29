@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Waver } from "./Chatter";
 import Fixed from "./Fixed";
-import Robot from "./Robot";
+import Yap from "./Yap";
 import { EMPTY, getChat, sendToYap, subscribeToChat } from "@/lib/chatStore";
-import { hopWithYap, openTopic } from "@/lib/openTopic";
+import { switchChat, openTopic } from "@/lib/openTopic";
 import { LANGUAGES } from "@/lib/languages";
 import { taleId } from "@/lib/stories";
 import { useLanguage } from "@/lib/useLanguage";
@@ -28,7 +27,7 @@ export default function ChatView() {
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, busy, error]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.isComposing) hopWithYap(null); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.isComposing) switchChat(null); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -49,16 +48,13 @@ export default function ChatView() {
 
   return (
     <div className="relative">
-      <button type="button" className="btn btn-secondary chat-back" title="Esc" onClick={() => hopWithYap(null)}><span aria-hidden="true">←</span> All topics</button>
+      <button type="button" className="btn btn-secondary chat-back" title="Esc" onClick={() => switchChat(null)}><span aria-hidden="true">←</span> All topics</button>
     <div className={`talk ${empty ? "talk-empty" : ""}`}>
       <div ref={log} className="talk-log" role="log" aria-label="Conversation with Yap">
         {empty ? (
           <div className="flex flex-col items-center text-center">
-            <div className="flex items-end gap-6 sm:gap-16">
-              <Waver className="w-28 sm:w-40" />
-              <Robot whole className="w-26 sm:w-36" />
-            </div>
-            <h1 className="mt-6 text-4xl sm:text-5xl"><span className="marker">What’s on your mind?</span></h1>
+            <Yap className="w-16" />
+            <h1 className="mt-6 text-4xl sm:text-5xl">What’s on your mind?</h1>
             <p className="mt-4 max-w-md text-lg text-muted">Name a topic to talk about, or say what you want to learn, like “bus talk in Telugu”. Yap fixes your {language.name} on the way.{language.id !== "en" && " You can type in English too."}</p>
           </div>
         ) : (
@@ -69,7 +65,7 @@ export default function ChatView() {
               const mine = turns[i - 1];
               return (
                 <div key={i} className="flex items-start gap-2 sm:gap-4">
-                  <Robot className="mt-1 w-12 shrink-0 sm:w-14" />
+                  <Yap className="mt-0.5 w-9 shrink-0 sm:w-11" />
                   <div className="min-w-0 flex-1 space-y-4">
                     <p className="say say-yap pop-in text-lg"><span lang={turn.stories.length || turn.phrase ? "en" : language.id}>{turn.reply}</span>{turn.meaning && <span className="mt-1 block text-base text-muted">{turn.meaning}</span>}</p>
                     {turn.corrected && mine?.role === "user" && (
@@ -142,10 +138,10 @@ export default function ChatView() {
             })}
             {busy && (
               <div className="flex items-start gap-2 sm:gap-4">
-                <Robot className="mt-1 w-12 shrink-0 sm:w-14" />
+                <Yap className="mt-0.5 w-9 shrink-0 sm:w-11" />
                 <p role="status" className="say say-yap pop-in flex min-h-12 items-center gap-1.5">
                   <span className="sr-only">Yap is typing</span>
-                  {[0, 1, 2].map((n) => <span key={n} aria-hidden="true" className="c-dot size-2 rounded-full bg-ink" style={{ "--i": n } as React.CSSProperties} />)}
+                  {[0, 1, 2].map((n) => <span key={n} aria-hidden="true" className="typing size-2 rounded-full bg-ink" style={{ "--i": n } as React.CSSProperties} />)}
                 </p>
               </div>
             )}

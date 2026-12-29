@@ -39,5 +39,18 @@ export async function analyze(input: AnalyzeRequest): Promise<Feedback> {
       .map((w) => ({ ...w, alternatives: w.alternatives.slice(0, 3) })),
     strength: review.strength,
     nextStep: review.nextStep,
+    structure: input.freeTalk || !review.structure.fits ? null : { parts: partsOf(review.structure, [input.transcript, corrected]), tip: review.structure.tip.trim() },
   };
+}
+
+// A part counts only when its words were really said, and not already used for another part.
+function partsOf(found: Record<"point" | "reason" | "example" | "ending", string>, texts: string[]) {
+  const said = texts.map(plain);
+  const used = new Set<string>();
+  return (["point", "reason", "example", "ending"] as const).map((key) => {
+    const words = plain(found[key]);
+    const real = words !== "" && !used.has(words) && said.some((t) => t.includes(words));
+    used.add(words);
+    return { name: { point: "Your point", reason: "A reason", example: "An example", ending: "A clear ending" }[key], said: real ? found[key].trim() : "" };
+  });
 }

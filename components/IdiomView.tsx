@@ -35,8 +35,8 @@ export default function IdiomView({ idiom, known, onClose, onNext }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <button className="btn btn-secondary" onClick={onClose}><span aria-hidden="true">←</span> All idioms</button>
-      <header className="pop-in stage act mt-4 flex items-center gap-4 p-5 sm:p-6">
-        <span className="glyph w-16 shrink-0 sm:w-20" aria-hidden="true"><span className="glyph-char">{icon}</span></span>
+      <header className="pop-in stage mt-4 flex items-center gap-4 p-5 sm:p-6">
+        <span className="glyph w-12 shrink-0 sm:w-14" aria-hidden="true"><span className="glyph-char">{icon}</span></span>
         <h1 ref={heading} tabIndex={-1} className="min-w-0 text-3xl outline-none first-letter:uppercase sm:text-4xl">{text}</h1>
       </header>
       <section className="card pop-in mt-4 divide-y divide-line" style={{ "--i": 1 } as React.CSSProperties}>
@@ -46,7 +46,7 @@ export default function IdiomView({ idiom, known, onClose, onNext }: Props) {
         </div>
         <div className="p-5 sm:p-6">
           <h2 className="text-muted">How to use it</h2>
-          <p className="mt-1 text-xl leading-relaxed">{before}<span className="marker !px-0 font-bold">{used}</span>{after}</p>
+          <p className="mt-1 text-xl leading-relaxed">{before}<span className="marker font-bold">{used}</span>{after}</p>
           <div className="mt-4 flex gap-2">
             <button className="btn btn-secondary" onClick={() => listen([0, 1])}>{state === "wait" ? "Getting the voice…" : "Listen"}</button>
             <button className="btn btn-secondary" onClick={() => listen([0, 1], true)}>Slowly</button>

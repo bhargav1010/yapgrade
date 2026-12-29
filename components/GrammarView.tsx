@@ -31,8 +31,8 @@ export default function GrammarView({ lesson, language, onClose, onNext }: Props
   return (
     <div className="mx-auto max-w-3xl">
       <button className="btn btn-secondary" onClick={onClose}><span aria-hidden="true">←</span> All lessons</button>
-      <header className="pop-in stage act mt-4 flex items-center gap-4 p-5 sm:p-6">
-        <span className="glyph w-16 shrink-0 sm:w-20" aria-hidden="true"><span className="glyph-char">{icon}</span></span>
+      <header className="pop-in stage mt-4 flex items-center gap-4 p-5 sm:p-6">
+        <span className="glyph w-12 shrink-0 sm:w-14" aria-hidden="true"><span className="glyph-char">{icon}</span></span>
         <div className="min-w-0">
           <h1 ref={heading} lang={language} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{title}</h1>
           {sound && <p className="text-lg">{sound}</p>}
@@ -45,7 +45,7 @@ export default function GrammarView({ lesson, language, onClose, onNext }: Props
           <li key={i} className="card pop-in p-5" style={{ "--i": i + 1 } as React.CSSProperties}>
             <h2 className="text-2xl first-letter:uppercase"><span lang={language}>{rule.word}</span>{rule.sound && <span className="ml-2 text-lg font-normal text-muted">{rule.sound}</span>}</h2>
             <p className="text-muted first-letter:uppercase">{rule.when}</p>
-            <button lang={language} className="sentence mt-2 text-xl" onClick={() => listen([i])}>{rule.before}<b className="marker !px-0">{rule.used}</b>{rule.after}</button>
+            <button lang={language} className="sentence mt-2 text-xl" onClick={() => listen([i])}>{rule.before}<b className="marker">{rule.used}</b>{rule.after}</button>
             {rule.roman && <p>{rule.roman.before}<b>{rule.roman.used}</b>{rule.roman.after}</p>}
             {rule.en && <p className="text-muted">{rule.en}</p>}
           </li>

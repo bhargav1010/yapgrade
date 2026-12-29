@@ -4,74 +4,56 @@
 /* Design tokens from PRD section 5. Tailwind 4 turns --color-x into bg-x, text-x, border-x.
    (Like shared SCSS variables in Angular, but they also generate the classes.) */
 @theme {
-  --color-page: #eef2ff;
+  --color-page: #f8fafc;
   --color-surface: #ffffff;
-  --color-ink: #1e1b4b; /* text and line drawings */
-  --color-ink-soft: #5a52ea; /* the lighter end of filled buttons */
+  --color-soft: #f1f5f9; /* quiet panels and icon tiles */
+  --color-tint: #eff6ff; /* chosen, hovered or being read */
+  --color-ink: #0f172a;
   --color-muted: #475569;
-  --color-primary: #4f46e5;
-  --color-accent: #a5b4fc;
-  --color-mid: #c7d2fe;
-  --color-warm: #a7f3d0;
-  --color-star: #fbbf24;
-  --color-go: #16a34a; /* progress */
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-accent: #93c5fd;
+  --color-star: #f59e0b;
   --color-error: #b91c1c;
-  --color-error-bg: #fee2e2;
+  --color-error-bg: #fef2f2;
   --color-success: #166534; /* added words and good news */
   --color-success-bg: #dcfce7;
-  --color-line: #c7d2fe;
-  --radius-card: 24px;
-  --radius-control: 18px;
+  --color-line: #e2e8f0;
+  --color-edge: #7c8ba1; /* the outline of a field: dark enough to see */
+  --radius-card: 12px;
+  --radius-control: 8px;
   --font-sans: "Lato", system-ui, sans-serif;
-}
-
-/* The theme is the colours above: indigo melts into mint. Everything looks like soft clay:
-   light on the top edge, shade on the bottom edge, and a soft shadow under it. */
-:root {
-  --blend: linear-gradient(135deg, var(--color-accent), var(--color-mid) 50%, var(--color-warm));
-  --night: linear-gradient(180deg, var(--color-ink-soft), var(--color-primary));
-  --clay: inset 0 2px 0 #fff, inset 0 -5px 0 rgb(79 70 229 / 9%), 0 10px 20px -10px rgb(49 46 129 / 28%);
-  --clay-up: inset 0 2px 0 #fff, inset 0 -5px 0 rgb(79 70 229 / 9%), 0 18px 28px -12px rgb(49 46 129 / 38%);
-  --clay-fill: inset 0 2px 1px rgb(255 255 255 / 40%), inset 0 -5px 0 rgb(30 27 75 / 24%), 0 10px 18px -8px rgb(79 70 229 / 60%);
-  --lilac: #ddd6fe; --mint: #bbf7d0; --peach: #fed7aa; --sky: #bae6fd; --pink: #fbcfe8; --sun: #fde68a;
 }
 
 @layer base {
   :root { color-scheme: light; }
   html { scroll-padding-top: 88px; } /* room for the sticky header */
-  /* A soft glow behind the top of every page. It scrolls away with the page. */
-  body { background:
-           radial-gradient(60% 100% at 12% 0%, color-mix(in srgb, var(--color-accent) 50%, transparent), transparent 72%),
-           radial-gradient(55% 100% at 90% 0%, color-mix(in srgb, var(--color-warm) 62%, transparent), transparent 72%),
-           var(--color-page);
-         background-size: 100% 440px, 100% 440px, auto; background-repeat: no-repeat; color: var(--color-ink); font-family: var(--font-sans); }
-  h1, h2, h3 { font-weight: 900; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+  body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); }
+  h1, h2, h3 { font-weight: 700; line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
 
 /* These scripts need more room above and below. Outside any layer, so it wins over the text sizes. */
-:is([lang="hi"], [lang="te"]) { line-height: 1.45; }
+:is([lang="hi"], [lang="te"]) { line-height: 1.45; letter-spacing: 0; }
 
 @layer components {
-  .card { border: 3px solid #fff; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--clay); }
-  .btn { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px;
-         border-radius: var(--radius-control); border: 0; padding: 0 22px 3px; font-weight: 700; }
+  .card { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
+  .btn { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px;
+         border-radius: var(--radius-control); border: 1px solid transparent; padding: 0 18px; font-weight: 700; }
   .btn:disabled { opacity: 0.45; }
-  .btn-primary { background: var(--night); color: #fff; box-shadow: var(--clay-fill); }
-  .btn-big { min-height: 64px; border-radius: 22px; padding-inline: 24px 28px; font-size: 20px; text-align: left; line-height: 1.2; }
-  .btn-secondary { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--clay), 0 0 0 2px var(--color-line); }
-  .btn-secondary:not(:disabled):hover { box-shadow: var(--clay), 0 0 0 2px var(--color-primary); }
-  .field { min-height: 52px; width: 100%; border: 2px solid #7c7fe6; border-radius: var(--radius-control);
-           background: var(--color-surface); padding: 0 18px; box-shadow: inset 0 3px 6px rgb(49 46 129 / 10%); }
+  .btn-primary { background: var(--color-primary); color: #fff; }
+  .btn-primary:not(:disabled):hover { background: var(--color-primary-dark); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-ink); border-color: #cbd5e1; }
+  .btn-secondary:not(:disabled):hover { border-color: var(--color-edge); background: var(--color-soft); }
+  .btn-big { min-height: 52px; padding-inline: 20px 24px; font-size: 18px; text-align: left; line-height: 1.25; }
+  .field { min-height: 44px; width: 100%; border: 1px solid var(--color-edge); border-radius: var(--radius-control);
+           background: var(--color-surface); padding: 0 14px; }
   .field::placeholder { color: #64748b; opacity: 1; }
   .field::-webkit-search-cancel-button { filter: grayscale(1) brightness(0); cursor: pointer; }
-  /* One clean strong edge when you type, drawn inside so nothing can cut it off. */
+  /* One clean blue edge when you type, drawn inside so nothing can cut it off. */
   .field:focus-visible { outline: none; border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
-}
-
-/* Highlighter stroke behind the home question. */
-@layer components {
-  .marker { background: linear-gradient(90deg, var(--color-accent), var(--color-warm)) 0 88% / 100% 34% no-repeat; padding: 0 6px; }
+  /* The word or phrase a lesson is about. */
+  .marker { border-radius: 4px; background: #dbeafe; padding: 1px 4px; }
 }

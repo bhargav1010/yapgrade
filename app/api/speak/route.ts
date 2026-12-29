@@ -6,7 +6,7 @@ import { speak } from "@/lib/ai/speak";
 import { guard } from "@/lib/guard";
 
 const PIECE = 256 * 1024;
-const schema = z.object({ lines: z.array(z.string().trim().min(1).max(300)).min(1).max(20) });
+const schema = z.object({ lines: z.array(z.string().trim().min(1).max(700)).min(1).max(20) });
 
 export async function POST(request: Request) {
   const refused = await guard();

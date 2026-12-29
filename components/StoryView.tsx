@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import LessonGame from "./LessonGame";
 import Quiz from "./Quiz";
-import Robot from "./Robot";
+import Yap from "./Yap";
 import type { Language } from "@/lib/languages";
 import type { Lesson } from "@/lib/lessons";
 import { savedStory, saveStory, storyLesson, type Story } from "@/lib/stories";
@@ -108,8 +108,8 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
       <div className="mx-auto max-w-3xl">
         {top}
         <div className="mt-10 flex flex-col items-center text-center">
-          <Robot whole className={`w-36 ${error ? "" : "is-talking"}`} />
-          <h1 ref={heading} tabIndex={-1} className="mt-6 text-4xl outline-none"><span className="marker">{title}</span></h1>
+          <Yap className={`w-16 ${error ? "" : "is-talking"}`} />
+          <h1 ref={heading} tabIndex={-1} className="mt-6 text-4xl outline-none">{title}</h1>
           {error ? (
             <>
               <p role="alert" className="mt-4 rounded-card bg-error-bg p-4 text-error">{error}</p>
@@ -127,8 +127,8 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
   return (
     <div className="mx-auto max-w-3xl">
       {top}
-      <header className="pop-in stage act mt-4 flex items-center gap-4 p-5 sm:p-6">
-        <span className="glyph w-16 shrink-0 sm:w-20" aria-hidden="true"><span className="glyph-char">{icon}</span></span>
+      <header className="pop-in stage mt-4 flex items-center gap-4 p-5 sm:p-6">
+        <span className="glyph w-12 shrink-0 sm:w-14" aria-hidden="true"><span className="glyph-char">{icon}</span></span>
         <div className="min-w-0">
           <p>{title}</p>
           <h1 ref={heading} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{story.title}</h1>

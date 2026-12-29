@@ -42,7 +42,7 @@ Import the GitHub repository at https://vercel.com/new, and before you press Dep
 - The check is in `lib/access.ts` and `lib/guard.ts`. Every new API route must call `guard()` first.
 
 ## Chat with Yap
-Tap the robot in the header. Yap first works out what you want (`lib/ai/intent.ts`), then answers to match:
+Press "Chat with Yap" in the header. Yap first works out what you want (`lib/ai/intent.ts`), then answers to match:
 
 - **"I want to learn bus talk in Telugu"**: four stories to pick from, in that language.
 - **"How do I say good night in Hindi?"**: the line, how it sounds, and a Listen button.
@@ -60,6 +60,12 @@ Pick English, Hindi or Telugu in the header. The home screen has these sections:
   then the new language, then how it sounds. In English you get just the story, with useful phrases explained. Listen to it, then say five of its lines back for stars. The stars compare
   the words we heard with the line; they do not judge your accent.
 - **Improve:** talk freely or answer a question in that language, and get your mistakes corrected.
+  Its first cards are other ways to practise (`lib/ways.ts`):
+  - **Role play:** 8 situations (`lib/scenes.ts`). Yap plays the other person and asks follow-up questions, then reviews the conversation. Two requests for each of your turns, two for the review, and one voice request when you press Listen.
+  - **30-second challenge:** a surprise topic that you see only when you start.
+  - **Say it again, better:** the same talk in 2 minutes, 90 seconds and 60 seconds, then a comparison. About seven requests.
+  - **My mistakes:** what you got wrong while speaking comes back after 1, 3, 7 and 14 days (`lib/mistakes.ts`). No requests.
+  - **Your progress:** speed, corrections, filler words and pauses over time (`lib/talks.ts`). Only numbers are kept, in this browser.
 - **Idioms** (English only): 121 idioms with a meaning and an example, written by hand in `lib/idioms.ts`. Listen, read a story with one, or use it yourself.
 - **Grammar**: short lessons, 34 for English and 16 each for Hindi and Telugu, on parts of speech and words people mix up (has/have/had, in/on/at), written by hand in `lib/grammar.ts`,
   `lib/grammarHindi.ts` and `lib/grammarTelugu.ts`.
@@ -79,6 +85,14 @@ How it works:
 - The whole story is read in one recording (`lib/ai/speak.ts`), which is then cut into its lines.
 
 To add a language, start at `lib/languages.ts`.
+
+## How you spoke
+After every talk in Improve you also see:
+
+- **Speed, long pauses, filler words and repeated words.** `lib/delivery.ts` works this out in the browser, with no requests. A long pause is 1.2 seconds or more.
+  "Like" and "you know" are counted by simple rules, so the number can be a little off. Repeated words are counted in English only.
+- **How you built it:** your point, a reason, an example and an ending. It comes with the feedback, and a part counts only when its words were really said.
+- **Change the tone:** your answer said casually, politely and professionally. One request, when you press a tone.
 
 ## Pronunciation
 In English, every recording is also checked for words that were said wrong, like "wed-nes-day" (`lib/ai/pronounce.ts`).

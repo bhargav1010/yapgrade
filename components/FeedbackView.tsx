@@ -1,19 +1,27 @@
-import Confetti from "./Confetti";
+"use client";
+
+import { useState } from "react";
 import Fixed, { addedStyle, removedStyle } from "./Fixed";
 import { diffWords } from "@/lib/diff";
 import type { Feedback } from "@/lib/schema";
 
+const TICK = <svg viewBox="0 0 24 24" className="mt-1 size-5 shrink-0 text-success" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>;
+const EMPTY = <svg viewBox="0 0 24 24" className="mt-1 size-5 shrink-0 text-muted" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3"><circle cx="12" cy="12" r="8" /></svg>;
+
 // Below the recorder: your whole answer with the fixes marked, then a richer version.
 export function CorrectedText({ original, feedback }: { original: string; feedback: Feedback }) {
+  const [round, setRound] = useState(0); // a new key plays the fixes again
   const clean = diffWords(original, feedback.corrected).every((c) => "same" in c);
 
   return (
     <section className="card pop-in relative divide-y divide-line">
-      {clean && <Confetti />}
       <div className="p-5 sm:p-6">
-        <h2 className="text-2xl">Your answer, corrected</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-2xl">Your answer, corrected</h2>
+          {!clean && <button className="btn btn-secondary only-motion" onClick={() => setRound(round + 1)}>Play the fixes again</button>}
+        </div>
         <p className="mt-3 text-lg leading-loose">
-          <Fixed original={original} corrected={feedback.corrected} />
+          <Fixed key={round} play original={original} corrected={feedback.corrected} />
         </p>
         {clean && <p className="mt-2 text-success">✓ Nothing to correct. Nicely said.</p>}
       </div>
@@ -50,6 +58,21 @@ export function FeedbackPanel({ feedback }: { feedback: Feedback }) {
           ))}
         </ul>
       </section>
+
+      {feedback.structure && (
+        <section className="card pop-in p-5" style={{ "--i": 4 } as React.CSSProperties}>
+          <h2 className="text-2xl">How you built it</h2>
+          <ul className="mt-2 space-y-3">
+            {feedback.structure.parts.map((part) => (
+              <li key={part.name} className="flex gap-3">
+                {part.said ? TICK : EMPTY}
+                <span className="min-w-0"><b>{part.name}</b>{part.said ? <span className="block text-muted">“{part.said}”</span> : <span className="text-muted"> is missing</span>}</span>
+              </li>
+            ))}
+          </ul>
+          {feedback.structure.tip && <p className="mt-3 border-t border-line pt-3">{feedback.structure.tip}</p>}
+        </section>
+      )}
 
       <section className="card pop-in p-5" style={{ "--i": 5 } as React.CSSProperties}>
         <h2 className="text-2xl">Words you can use</h2>

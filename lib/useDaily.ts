@@ -9,7 +9,7 @@ const NONE: Daily = { last: "", streak: 0, missed: [] };
 const daily: Partial<Record<LanguageId, Daily>> = {};
 const listeners = new Set<() => void>();
 
-const day = (ago = 0) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.toLocaleDateString("en-CA"); }; // your own day, not London's
+export const day = (ago = 0) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.toLocaleDateString("en-CA"); }; // your own day, not London's
 
 function read(language: LanguageId): Daily {
   const known = daily[language];

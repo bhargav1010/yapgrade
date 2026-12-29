@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import type { LanguageId } from "@/lib/languages";
 import { toWav } from "@/lib/wav";
 
-const MAX_SECONDS = 120;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 // A smooth line across a 320 x 64 box that fades to flat at both ends.
@@ -20,6 +19,10 @@ function wavePath(height: number, shift: number) {
 type Status = "idle" | "starting" | "listening" | "writing";
 type Props = {
   language: LanguageId;
+  seconds?: number; // the longest you can speak
+  prompt?: string; // under the button, in place of "Tap to speak"
+  countdown?: boolean; // a ring that empties, in place of the time
+  before?: () => Promise<void>; // runs when the microphone is ready, just before the recording
   brief?: boolean; // one short line instead of a whole answer: no player
   disabled: boolean;
   onStart: () => void;
@@ -27,11 +30,13 @@ type Props = {
 };
 
 export default function Recorder(props: Props) {
+  const most = props.seconds ?? 120;
   const [status, setStatus] = useState<Status>("idle");
   const [seconds, setSeconds] = useState(0);
   const [playback, setPlayback] = useState("");
   const [error, setError] = useState("");
   const [unheard, setUnheard] = useState(false); // you recorded, but there were no words in it
+  const [ready, setReady] = useState(false); // the microphone is on, and "before" is running
   const recorder = useRef<MediaRecorder | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const wave = useRef<SVGSVGElement>(null);
@@ -50,17 +55,17 @@ export default function Recorder(props: Props) {
     return () => { active.current = false; stop(); };
   }, []);
 
-  // Timer, plus the automatic stop at 120 seconds.
+  // Timer, plus the automatic stop at the end.
   useEffect(() => {
     if (status !== "listening") return;
     const started = Date.now();
     const timer = setInterval(() => {
       const passed = Math.floor((Date.now() - started) / 1000);
-      setSeconds(Math.min(passed, MAX_SECONDS));
-      if (passed >= MAX_SECONDS) stop();
+      setSeconds(Math.min(passed, most));
+      if (passed >= most) stop();
     }, 250);
     return () => clearInterval(timer);
-  }, [status]);
+  }, [status, most]);
 
   // Makes the rings and the wave follow your voice. It changes styles directly,
   // which avoids redrawing the React component 60 times a second.
@@ -128,6 +133,12 @@ export default function Recorder(props: Props) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!active.current) return stream.getTracks().forEach((t) => t.stop());
+      if (latest.current.before) {
+        setReady(true);
+        await latest.current.before();
+        setReady(false);
+        if (!active.current) return stream.getTracks().forEach((t) => t.stop());
+      }
       const media = new MediaRecorder(stream);
       const chunks: Blob[] = [];
       let stopVolume = () => {};
@@ -160,9 +171,9 @@ export default function Recorder(props: Props) {
 
   const listening = status === "listening";
   const message = {
-    idle: unheard ? "I didn’t hear any words. Tap to try again." : props.brief ? "Your turn. Tap and say it" : playback ? "Tap to speak again" : "Tap to speak",
-    starting: "Waiting for the microphone…",
-    listening: seconds >= MAX_SECONDS - 15 ? `${MAX_SECONDS - seconds} seconds left` : "Yapgrade is listening",
+    idle: unheard ? "I didn’t hear any words. Tap to try again." : props.prompt ? props.prompt : props.brief ? "Your turn. Tap and say it" : playback ? "Tap to speak again" : "Tap to speak",
+    starting: ready ? "Get ready…" : "Waiting for the microphone…",
+    listening: seconds >= most - 15 ? `${most - seconds} seconds left` : "Yapgrade is listening",
     writing: "Writing down what you said…",
   }[status];
 
@@ -196,7 +207,12 @@ export default function Recorder(props: Props) {
         {/* The time sits at the start of the line, and a small tick finishes it. */}
         {listening && (
           <>
-            <span className="orb-time">{clock(seconds)}</span>
+            {props.countdown ? (
+              <span className="orb-time orb-ring" data-last={most - seconds <= 5} role="timer" aria-label={`${most - seconds} seconds left`}>
+                <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" strokeWidth="4"><circle cx="24" cy="24" r="21" stroke="var(--color-line)" /><circle cx="24" cy="24" r="21" pathLength={1} stroke="currentColor" strokeDasharray="1" strokeDashoffset={Math.min(1, (seconds + 1) / most)} /></svg>
+                {most - seconds}
+              </span>
+            ) : <span className="orb-time">{clock(seconds)}</span>}
             <button type="button" className="orb-done" aria-label="Done" title="Done" onClick={stop}>
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>
             </button>

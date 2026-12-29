@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Confetti from "./Confetti";
-import Robot from "./Robot";
+import Yap from "./Yap";
 import Stars from "./Stars";
 import type { LanguageId } from "@/lib/languages";
 import { hint, isRight, makeQuiz, shuffle, type Question, type QuizSource } from "@/lib/quiz";
@@ -95,8 +94,8 @@ export default function Quiz({ title, source, language, script = [], back, onClo
 
       {!questions && (
         <div className="mt-10 flex flex-col items-center text-center">
-          <Robot whole className={`w-36 ${error ? "" : "is-talking"}`} />
-          <h1 ref={heading} tabIndex={-1} className="mt-6 text-4xl outline-none"><span className="marker">Quiz time</span></h1>
+          <Yap className={`w-16 ${error ? "" : "is-talking"}`} />
+          <h1 ref={heading} tabIndex={-1} className="mt-6 text-4xl outline-none">Preparing your quiz</h1>
           {error ? (
             <>
               <p role="alert" className="mt-4 rounded-card bg-error-bg p-4 text-error">{error}</p>
@@ -107,7 +106,7 @@ export default function Quiz({ title, source, language, script = [], back, onClo
       )}
 
       {question && (
-        <div key={step} className="mt-6 text-center">
+        <div key={step} className="slide mt-6 text-center">
           <p className="text-muted">{title}</p>
           <h1 ref={heading} tabIndex={-1} className="pop-in mt-1 text-3xl outline-none">{question.ask}</h1>
           {question.text && <p lang={lang(question.text)} className="pop-in stage mx-auto mt-4 max-w-xl px-5 py-4 text-xl" style={{ "--i": 1 } as React.CSSProperties}>{question.text}{question.roman && question.kind === "pick" && <span className="block text-base">{question.roman}</span>}</p>}
@@ -145,9 +144,8 @@ export default function Quiz({ title, source, language, script = [], back, onClo
 
       {questions && !question && (
         <section className="card pop-in relative mt-8 p-6 text-center sm:p-8">
-          {last > 0 && missed.length === 0 && <Confetti />}
-          <Robot whole className="mx-auto w-32" />
-          <h1 ref={heading} tabIndex={-1} className="mt-4 text-4xl outline-none"><span className="marker">{missed.length === 0 ? "All correct!" : "Quiz finished"}</span></h1>
+          <Yap className="mx-auto w-14" />
+          <h1 ref={heading} tabIndex={-1} className="mt-4 text-4xl outline-none">{missed.length === 0 ? "All correct!" : "Quiz finished"}</h1>
           <p className="mt-3 flex items-center justify-center gap-2 text-2xl font-bold"><Stars earned={1} of={1} className="size-9" />{right} of {last}</p>
           {missed.length > 0 && (
             <div className="mx-auto mt-6 max-w-xl text-left">
@@ -183,7 +181,7 @@ function Hear({ line, script, onSkip }: { line: string; script: string[]; onSkip
   return (
     <>
       <div className="mt-4 flex items-center justify-center gap-4">
-        <Robot whole className={`w-20 shrink-0 ${state === "on" ? "is-talking" : ""}`} />
+        <Yap className={`w-12 shrink-0 ${state === "on" ? "is-talking" : ""}`} />
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-primary" onClick={() => listen(false)}>{state === "wait" ? "Getting the voice…" : "Listen"}</button>
           <button className="btn btn-secondary" onClick={() => listen(true)}>Slowly</button>

@@ -26,6 +26,8 @@ export const feedbackSchema = z.object({
     .max(5),
   strength: z.string(),
   nextStep: z.string(),
+  // How the answer was built. "said" is your own words for that part, or "" when it is missing. null = does not apply.
+  structure: z.object({ parts: z.array(z.object({ name: z.string(), said: z.string() })), tip: z.string() }).nullable(),
 });
 
 // What the model fills in after the mistakes are fixed. lib/ai/analyze.ts turns it into the feedback above.
@@ -33,6 +35,7 @@ export const reviewSchema = feedbackSchema.pick({ polished: true, meaning: true,
   style: z
     .array(z.object({ original: z.string(), improved: z.string(), explanation: z.string(), example: z.string() }))
     .max(2),
+  structure: z.object({ fits: z.boolean(), point: z.string(), reason: z.string(), example: z.string(), ending: z.string(), tip: z.string() }),
 });
 
 export type Feedback = z.infer<typeof feedbackSchema>;
@@ -57,6 +60,30 @@ export const chatRequestSchema = z.object({
     .max(12)
     .refine((m) => m[m.length - 1].role === "user" && m[m.length - 1].content.length <= 500),
 });
+
+// What the browser may send to /api/tone: the text to say in three ways.
+export const toneRequestSchema = z.object({ language: z.enum(LANGUAGE_IDS), text: z.string().trim().min(1).max(5000) });
+export const TONES = ["casual", "polite", "professional"] as const;
+export type Tones = Record<(typeof TONES)[number], { text: string; meaning: string }>; // meaning = in English, when you practise another language
+
+// What the browser may send to /api/role: the scene and everything said so far, ending with you.
+export const roleRequestSchema = z.object({
+  scene: z.string().max(40),
+  language: z.enum(LANGUAGE_IDS),
+  want: z.enum(["reply", "review"]),
+  turns: z.array(z.object({ who: z.enum(["yap", "me"]), text: z.string().trim().min(1).max(2000) })).min(2).max(14).refine((t) => t.some((x) => x.who === "me")),
+});
+export type Turn = z.infer<typeof roleRequestSchema>["turns"][number];
+export type RoleReply = { reply: string; meaning: string; over: boolean };
+export type RoleReview = {
+  reached: boolean; // you got what you wanted
+  summary: string;
+  strength: string;
+  nextStep: string;
+  better: { said: string; better: string; why: string }[];
+  corrected: string;
+  fixes: { original: string; improved: string; why: string }[];
+};
 
 export const questionsRequestSchema = z.object({
   language: z.enum(LANGUAGE_IDS).exclude(["en"]),

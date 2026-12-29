@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Listener } from "./Chatter";
+import Yap from "./Yap";
 
 const LINES = [
   "Reading your answer…",
-  "Having a quiet word with the verbs…",
-  "Asking the dictionary nicely…",
-  "Looking for fancier words…",
-  "Putting the commas to bed…",
+  "Checking the grammar…",
+  "Checking your word choice…",
+  "Looking for richer words…",
+  "Writing your corrections…",
 ];
 
 // Keeps you company while the feedback is being written.
@@ -21,7 +21,7 @@ export default function Thinking() {
 
   return (
     <div className="mt-5 flex items-center gap-4 border-t border-line pt-5">
-      <Listener className="w-20 shrink-0" />
+      <Yap className="is-talking w-12 shrink-0" />
       <div>
         <p key={line} className="pop-in text-lg font-bold" aria-hidden="true">{LINES[line]}</p>
         <p role="status" className="mt-1 text-sm text-muted">

@@ -1,7 +1,6 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
-import { Listener, Waver } from "./Chatter";
+import { Fragment, startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import ChatView from "./ChatView";
 import GrammarView from "./GrammarView";
 import HomeExplorer from "./HomeExplorer";
@@ -12,11 +11,13 @@ import PracticeView from "./PracticeView";
 import Quiz from "./Quiz";
 import StoryView from "./StoryView";
 import TopicStage from "./TopicStage";
+import Waves from "./Waves";
+import WayView, { isWay } from "./WayView";
 import { CHAT, openTopic, TOPIC_EVENT } from "@/lib/openTopic";
 import { dailyDrills, GRAMMAR_DAILY, grammarFor } from "@/lib/grammar";
 import { IDIOMS } from "@/lib/idioms";
 import { lessonsFor } from "@/lib/lessons";
-import { LANGUAGES } from "@/lib/languages";
+import { LANGUAGES, type LanguageId } from "@/lib/languages";
 import { readTale } from "@/lib/stories";
 import { TOPICS } from "@/lib/topics";
 import { saveGrammarQuiz, useDaily } from "@/lib/useDaily";
@@ -100,16 +101,23 @@ export default function HomeScreen() {
   const list = mode === "idioms" ? IDIOMS.map((i) => i.id) : mode === "grammar" ? grammar.map((l) => l.id) : lessons.map((l) => `${language.id}:${l.id}`);
   const finished = list.filter((id) => stars[id] !== undefined).length;
 
+  // A look at what the big button opens.
+  const idiom = IDIOMS.find((i) => i.id === start.id);
+  const peek: PeekLine[] = mode === "idioms" && idiom ? [{ note: idiom.meaning, text: idiom.before + idiom.used + idiom.after }]
+    : mode === "grammar" ? nextOf(grammar).rules.slice(0, 3).map((r) => ({ note: r.word, text: r.before + r.used + r.after }))
+    : (upNext?.lines ?? []).slice(0, 3).map((l) => ({ note: language.id === "en" ? "" : l.en, text: l.text }));
+
   if (topicId) {
     const completed = (id: string) => stars[id] !== undefined;
-    const idiom = language.id === "en" ? IDIOMS.findIndex((i) => i.id === topicId) : -1;
-    if (idiom >= 0) return <IdiomView key={topicId} idiom={IDIOMS[idiom]} known={IDIOMS.filter((i) => completed(i.id))} onClose={close} onNext={() => openTopic(nextOf(IDIOMS, idiom).id)} />;
+    const at = language.id === "en" ? IDIOMS.findIndex((i) => i.id === topicId) : -1;
+    if (at >= 0) return <IdiomView key={topicId} idiom={IDIOMS[at]} known={IDIOMS.filter((i) => completed(i.id))} onClose={close} onNext={() => openTopic(nextOf(IDIOMS, at).id)} />;
     const lesson = grammar.findIndex((l) => l.id === topicId);
     if (lesson >= 0) return <GrammarView key={topicId} lesson={grammar[lesson]} language={language.id} onClose={close} onNext={() => openTopic(nextOf(grammar, lesson).id)} />;
     if (topicId === GRAMMAR_DAILY && grammar.some((l) => completed(l.id))) {
       return <Quiz key={language.id} title="Today’s quiz" source={{ kind: "grammar", pick: () => dailyDrills(grammar, missed, completed) }} language={language.id} back="All lessons" onClose={close} onFinish={(asked, wrong) => saveGrammarQuiz(language.id, asked, wrong, true)} />;
     }
   }
+  if (topicId && isWay(topicId)) return <WayView key={`${language.id}:${topicId}`} id={topicId} onOpen={openTopic} onClose={close} />;
   if (topicId === CHAT) {
     return <ViewTransition enter="cards-back" exit="cards-away" default="none"><div><ChatView key={language.id} /></div></ViewTransition>;
   }
@@ -137,29 +145,30 @@ export default function HomeScreen() {
         <div ref={watchTop}>
           {!talking && <ModeSwitch />}
           {mode !== "improve" ? (
-            <div className="hero pop-in grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+            // The key makes the panel arrive again when you change section.
+            <div key={mode} className="hero grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-14">
+              <Waves />
               <div>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl"><span lang={learning ? language.id : "en"} className="marker">{mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk}</span></h1>
-                {learning ? <Pitch learning /> : <p className="mt-3 text-lg">{mode === "grammar" ? language.id === "en" ? "Has or had? In or on? Learn the rule, then try it." : `See how ${language.name} works, one small rule at a time.` : "See what it means, hear it, then use it yourself."}</p>}
-                <button className="btn btn-primary btn-big mt-6" onClick={() => openTopic(start.id)}>
-                  <svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.500v13l10.500-6.500Z" /></svg>
+                <h1 lang={learning ? language.id : "en"} className="text-4xl sm:text-5xl">
+                  {(mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk).split(" ").map((word, i) => <Fragment key={i}><span className="rise inline-block" style={{ "--i": i } as React.CSSProperties}>{word}</span> </Fragment>)}
+                </h1>
+                <div className="rise" style={{ "--i": 4 } as React.CSSProperties}>
+                {learning ? <Pitch learning /> : <p className="mt-3 text-lg text-muted">{mode === "grammar" ? language.id === "en" ? "Has or had? In or on? Learn the rule, then try it." : `See how ${language.name} works, one small rule at a time.` : "See what it means, hear it, then use it yourself."}</p>}
+                </div>
+                <button className="btn btn-primary btn-big rise mt-7" style={{ "--i": 6 } as React.CSSProperties} onClick={() => openTopic(start.id)}>
+                  <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true" fill="currentColor"><path d="M7 4.500v15l12-7.500Z" /></svg>
                   <span>{mode === "learn" ? "Start" : "Next"}: {startName}</span>
                 </button>
-                <div className="mt-6 flex max-w-md items-center gap-3">
+                <div className="rise mt-7 flex max-w-sm items-center gap-3" style={{ "--i": 8 } as React.CSSProperties}>
                   <div className="progress" role="progressbar" aria-label="Completed" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={finished}><span style={{ width: `${(finished / list.length) * 100}%` }} /></div>
-                  <span className="shrink-0 font-bold">{finished} of {list.length} done</span>
+                  <span className="shrink-0 text-muted">{finished} of {list.length} done</span>
                 </div>
               </div>
-              <div className="hero-pair"><Waver className="w-28 sm:w-40 xl:w-52" /><Listener className="w-28 sm:w-40 xl:w-52" /></div>
+              <Peek title={mode === "idioms" ? "What it means" : "In this lesson"} lines={peek} language={language.id} />
             </div>
           ) : (
-            <div className={talking ? "" : "hero"}>
-              {!talking && (
-                <>
-                  <Waver className="pointer-events-none absolute bottom-6 left-10 hidden w-44 lg:block xl:w-52" />
-                  <Listener className="pointer-events-none absolute right-10 bottom-6 hidden w-44 lg:block xl:w-52" />
-                </>
-              )}
+            <div className={talking ? "" : "hero grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-14"}>
+              {!talking && <Waves />}
               <PracticeView
                 key={session}
                 label=""
@@ -171,8 +180,17 @@ export default function HomeScreen() {
                 onStart={() => setTalking(true)}
                 onBack={back}
               />
-              {/* Smaller screens: the pair sits under the button. */}
-              {!talking && <div className="hero-pair mt-8 lg:hidden"><Waver className="w-28" /><Listener className="w-28" /></div>}
+              {!talking && (
+                <div className="hero-peek">
+                  <h2 className="text-base text-muted">An example</h2>
+                  <p className="mt-3 text-sm text-muted">You say</p>
+                  <p className="text-lg">Yesterday I <del className="strike text-[#fca5a5]">go</del> to the market.</p>
+                  <p className="late mt-3 text-sm text-muted">Corrected</p>
+                  <p className="late text-lg">Yesterday I <b className="text-[#86efac]">went</b> to the market.</p>
+                  <p className="late mt-3 text-sm text-muted" style={{ "--i": 1 } as React.CSSProperties}>Say it better</p>
+                  <p className="late text-lg" style={{ "--i": 1 } as React.CSSProperties}>I stopped by the market yesterday.</p>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -182,6 +200,25 @@ export default function HomeScreen() {
           <div><HomeExplorer onOpen={openTopic} /></div>
         </ViewTransition>
       )}
+    </div>
+  );
+}
+
+type PeekLine = { note: string; text: string };
+
+// The lines light up one after the other, as if someone reads them out.
+function Peek({ title, lines, language }: { title: string; lines: PeekLine[]; language: LanguageId }) {
+  return (
+    <div className="hero-peek">
+      <h2 className="text-base text-muted">{title}</h2>
+      <ul className="mt-1 divide-y divide-white/15">
+        {lines.map((line, i) => (
+          <li key={line.text} className="py-3 last:pb-0">
+            {line.note && <p className="text-muted"><span className="block first-letter:uppercase">{line.note}</span></p>}
+            <p lang={language} className="text-lg"><span className="read" style={{ "--i": i } as React.CSSProperties}>{line.text}</span></p>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { Drill } from "./grammar";
 import { IDIOMS, type Idiom } from "./idioms";
 import type { LanguageId } from "./languages";
 import type { Line } from "./lessons";
+import type { Mistake } from "./mistakes";
 import { plain } from "./plain";
 import type { Feedback } from "./schema";
 import type { Story } from "./stories";
@@ -23,7 +24,8 @@ export type QuizSource =
   | { kind: "story"; story: Story; language: LanguageId }
   | { kind: "corrections"; feedback: Feedback; language: LanguageId }
   | { kind: "idiom"; idiom: Idiom; known: Idiom[] } // known = the ones you completed before
-  | { kind: "grammar"; pick: () => Drill[] };
+  | { kind: "grammar"; pick: () => Drill[] }
+  | { kind: "mistakes"; pick: () => Mistake[] };
 
 export const shuffle = <T,>(list: T[]) => list.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 const unique = <T,>(list: T[], key: (x: T) => string) => [...new Map([...list].reverse().map((x) => [key(x), x])).values()].reverse(); // keeps the first of each
@@ -116,6 +118,19 @@ function waysToAsk(idiom: Idiom): Question[] {
   ];
 }
 
+// Your own old mistakes, in the sentences you made them in. With only a few, each is asked in two ways.
+export function mistakesQuiz(list: Mistake[]): Question[] {
+  const ways = shuffle(list).slice(0, QUESTIONS).map((m, i): Question[] => {
+    const text = gap(m.sentence, m.improved);
+    const about = { text: text && plain(text.replace(GAP, "")) ? text : undefined, why: m.why || `“${m.improved}” is right here.`, drill: m.id };
+    const pick = choose({ ask: "You got this wrong before. Which is right?", ...about }, { text: m.improved }, [{ text: m.original }]);
+    // Typing needs a Hindi or Telugu keyboard, so only English asks for it.
+    const type: Question[] = m.language === "en" && about.text ? [{ kind: "type", ask: "Type the right words", answer: m.improved, hint: `You said “${m.original}”.`, ...about }] : [];
+    return i % 2 && type.length ? [...type, ...pick] : [...pick, ...type];
+  });
+  return list.length > 4 ? ways.flatMap((w) => w.slice(0, 1)) : mix([ways.flatMap((w) => w.slice(0, 1)), ways.flatMap((w) => w.slice(1))]);
+}
+
 const an = (word: string) => `${/^[aeiou]/.test(word) ? "an" : "a"} ${word}`;
 
 export function grammarQuiz(drills: Drill[]): Question[] {
@@ -175,6 +190,7 @@ function askCoach(body: object): Promise<Question[]> {
 export async function makeQuiz(source: QuizSource): Promise<Question[]> {
   if (source.kind === "idiom") return idiomQuiz(source.idiom, source.known);
   if (source.kind === "grammar") return grammarQuiz(source.pick());
+  if (source.kind === "mistakes") return mistakesQuiz(source.pick());
   if (source.kind === "corrections") {
     const { feedback, language } = source;
     const { corrected, polished, items, words } = feedback;

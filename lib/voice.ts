@@ -47,8 +47,8 @@ export class Player {
   }
 
   // Plays the wanted lines one after another. "script" is every line in the recording.
-  // onLine is told which one is playing. Resolves when it is over or was stopped; throws if there is no voice.
-  async play(script: string[], wanted: number[], slow = false, onLine?: (index: number) => void) {
+  // onLine is told which one is playing, and onTime how much of it has been said (0 to 1). Resolves when it is over or was stopped; throws if there is no voice.
+  async play(script: string[], wanted: number[], slow = false, onLine?: (index: number) => void, onTime?: (part: number) => void) {
     this.stop();
     const turn = this.turn;
     const audio = (this.audio ??= new Audio()); // always the same one: Safari trusts the player you started with a click
@@ -77,7 +77,7 @@ export class Player {
       }
       await new Promise<void>((done) => {
         const timer = setInterval(() => {
-          if (turn === this.turn && audio.currentTime < end && !audio.ended) return;
+          if (turn === this.turn && audio.currentTime < end && !audio.ended) return onTime?.((audio.currentTime - start) / (end - start));
           clearInterval(timer);
           done();
         }, 25);

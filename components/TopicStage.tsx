@@ -10,7 +10,7 @@ import { useLanguage } from "@/lib/useLanguage";
 const STEPS = 11; // how many bubbles the random picker hops through
 
 // One open topic. It replaces the whole home screen: the card you clicked grows into
-// the coloured panel, and its questions pop in as speech bubbles.
+// the coloured panel, and its questions are listed beside it.
 export default function TopicStage({ topic, onClose }: { topic: Topic; onClose: () => void }) {
   const router = useRouter();
   const language = useLanguage();
@@ -53,24 +53,24 @@ export default function TopicStage({ topic, onClose }: { topic: Topic; onClose: 
     <div>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <ViewTransition name={`topic-${topic.id}`} share="morph" default="none">
-          <section className="stage act relative flex flex-col items-center p-6 text-center sm:p-8 lg:sticky lg:top-24">
+          <section className="stage relative flex flex-col items-center p-6 text-center sm:p-8 lg:sticky lg:top-24">
             <button className="close-topic" aria-label="Close this topic" onClick={onClose}>
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
-            <TopicIcon topic={topic} className="w-36 sm:w-48" />
-            <h1 ref={title} tabIndex={-1} className="mt-4 text-4xl outline-none sm:text-5xl">{topic.name}</h1>
+            <TopicIcon topic={topic} className="w-16" />
+            <h1 ref={title} tabIndex={-1} className="mt-4 text-3xl outline-none sm:text-4xl">{topic.name}</h1>
             <p className="mt-3 text-lg">{language.id === "en" ? topic.quip : `Pick a question and answer it in ${language.name}.`}</p>
             <button className="btn btn-primary mt-6" onClick={surprise} disabled={picked !== null}>
-              <svg viewBox="0 0 24 24" className="dice size-5" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
                 <g fill="currentColor"><circle cx="8.500" cy="8.500" r="1.600" /><circle cx="12" cy="12" r="1.600" /><circle cx="15.500" cy="15.500" r="1.600" /></g>
               </svg>
-              {picked === null ? "Pick one for me" : "Eeny, meeny…"}
+              {picked === null ? "Pick one for me" : "Choosing…"}
             </button>
           </section>
         </ViewTransition>
 
-        <ul className="space-y-4" aria-label={`${topic.name} questions`}>
+        <ul className="space-y-3" aria-label={`${topic.name} questions`}>
           {topic.questions.map((text, index) => (
             <li key={text} className="pop-in" style={{ "--i": index + 2 } as React.CSSProperties}>
               <Link href={href(index)} className={`bubble ${picked === index ? "is-picked" : ""}`}>

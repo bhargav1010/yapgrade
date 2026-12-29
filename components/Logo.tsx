@@ -2,7 +2,7 @@
 export default function Logo({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect width="48" height="48" rx="12" fill="var(--color-primary)" />
+      <rect width="48" height="48" rx="12" fill="var(--color-ink)" />
       <g fill="none" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
         <path stroke="#fff" d="M15 13 21 23l6-10M21 23v12" />
         <g stroke="var(--color-accent)">

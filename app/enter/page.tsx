@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Robot from "@/components/Robot";
+import Yap from "@/components/Yap";
 
 export default function EnterPage() {
   const [code, setCode] = useState("");
@@ -24,8 +24,8 @@ export default function EnterPage() {
 
   return (
     <form onSubmit={enter} className="card pop-in mx-auto mt-8 max-w-md p-8 text-center">
-      <Robot whole className="mx-auto w-28" />
-      <h1 className="mt-4 text-4xl">Welcome to Yapgrade</h1>
+      <Yap className="mx-auto w-14" />
+      <h1 className="mt-4 text-3xl">Welcome to Yapgrade</h1>
       <label htmlFor="code" className="mt-3 block text-lg text-muted">Enter your access code to start.</label>
       <input id="code" type="password" autoComplete="current-password" required autoFocus value={code} onChange={(e) => setCode(e.target.value)}
         className="field mt-4 text-center text-lg" />

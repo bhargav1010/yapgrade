@@ -1,3 +1,4 @@
+import GroupHeading from "./GroupHeading";
 import Stars from "./Stars";
 import { GRAMMAR_DAILY, GRAMMAR_GROUPS, grammarFor } from "@/lib/grammar";
 import type { LanguageId } from "@/lib/languages";
@@ -22,14 +23,14 @@ export default function GrammarList({ language, term, onOpen }: { language: Lang
           <button className={`btn ${done ? "btn-secondary" : "btn-primary"}`} onClick={() => onOpen(GRAMMAR_DAILY)}>{done ? "Practise more" : "Start"}</button>
         </div>
       )}
-      {groups.map(({ name, lessons }) => (
-        <section key={name} aria-label={name}>
-          <h3 className="topic-heading text-lg">{name}</h3>
+      {groups.map(({ name, lessons }, g) => (
+        <section key={name} aria-label={name} data-hue={g % 5}>
+          <GroupHeading name={name} count={lessons.length} unit="lesson" />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {lessons.map((lesson, i) => (
-              <li key={lesson.id} className="pop-in" style={{ "--i": i } as React.CSSProperties}>
-                <button id={`card-${lesson.id}`} className="topic-row act" onClick={() => onOpen(lesson.id)}>
-                  <span className="glyph w-10 sm:w-14" aria-hidden="true"><span className="glyph-char">{lesson.icon}</span></span>
+              <li key={lesson.id} className={g === 0 ? "pop-in" : undefined} style={{ "--i": i } as React.CSSProperties}>
+                <button id={`card-${lesson.id}`} className="topic-row" onClick={() => onOpen(lesson.id)}>
+                  <span className="glyph w-10 sm:w-12" aria-hidden="true"><span className="glyph-char">{lesson.icon}</span></span>
                   <span className="min-w-0 flex-1 break-words">
                     <span lang={language}>{lesson.title}</span>
                     {lesson.sound && <span className="block font-normal">{lesson.sound}</span>}

@@ -7,7 +7,7 @@ export type Topic = { id: string; icon: string; name: string; group: string; qui
 type Entry = Pick<Topic, "id" | "name" | "questions"> & { icon?: string };
 const GROUPED: { quip: string; topics: Entry[] }[] = [
   { quip: "Even breakfast counts as a story.", topics: [
-    { id: "daily-life", name: "Daily life", questions: ["What did you do this morning?", "How do you usually spend your weekend?", "What habit would you like to build?", "Describe your neighbourhood.", "What made you happy recently?"] },
+    { id: "daily-life", icon: "☀", name: "Daily life", questions: ["What did you do this morning?", "How do you usually spend your weekend?", "What habit would you like to build?", "Describe your neighbourhood.", "What made you happy recently?"] },
     { id: "morning-routine", icon: "⏰", name: "Morning routine", questions: ["What is the first thing you do after waking up?", "Are you a morning person? Why or why not?", "Describe your perfect slow morning.", "What would you change about your mornings?", "How do you get going on a bad day?"] },
     { id: "home-and-neighbours", icon: "🏡", name: "Home and neighbours", questions: ["Describe the place where you live.", "What is your favourite corner of your home?", "Tell me about a neighbour you remember.", "What would your dream home look like?", "How do you share the housework?"] },
     { id: "weather-and-seasons", icon: "⛅", name: "Weather and seasons", questions: ["What is the weather like today?", "Which season do you enjoy most, and why?", "Describe a day when the weather ruined your plans.", "What do you like doing when it rains?", "How does the weather change your mood?"] },
@@ -19,7 +19,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "weekend-plans", icon: "📅", name: "Weekend plans", questions: ["What are you doing this weekend?", "Describe your best weekend this year.", "Do you prefer busy or lazy weekends?", "What did you do last Sunday?", "Plan a perfect weekend for a friend."] },
   ] },
   { quip: "Deep breath. Your sofa is not judging you.", topics: [
-    { id: "job-interviews", name: "Job interviews", questions: ["Tell me about yourself.", "What are your strengths?", "Describe a challenging project.", "Why do you want this job?", "Where do you see yourself in five years?"] },
+    { id: "job-interviews", icon: "💼", name: "Job interviews", questions: ["Tell me about yourself.", "What are your strengths?", "Describe a challenging project.", "Why do you want this job?", "Where do you see yourself in five years?"] },
     { id: "your-career-story", icon: "📖", name: "Your career story", questions: ["Walk me through your career so far.", "Why did you choose this field?", "What was your first job like?", "What has been your biggest turning point?", "What are you most proud of at work?"] },
     { id: "strengths-and-weaknesses", icon: "🦸", name: "Strengths and weaknesses", questions: ["What are you really good at?", "What is a weakness you are working on?", "How would a colleague describe you?", "Tell me about a skill you taught yourself.", "What feedback do you often receive?"] },
     { id: "changing-jobs", icon: "🚪", name: "Changing jobs", questions: ["Why are you leaving your current job?", "What are you looking for in your next role?", "What would make you stay in a job for years?", "Explain a gap in your career.", "How do you decide if a company is right for you?"] },
@@ -31,7 +31,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "questions-for-the-interviewer", icon: "🙋", name: "Questions for the interviewer", questions: ["Ask what a normal day looks like in this role.", "Ask how success is measured.", "Ask about the team you would join.", "Ask what the interviewer enjoys about the company.", "Ask politely about the next steps."] },
   ] },
   { quip: "Like a stand-up, but you can stay seated.", topics: [
-    { id: "workplace", name: "Workplace", questions: ["What are you working on today?", "How would you ask for more time on a task?", "Describe a disagreement with a teammate.", "How would you ask for help?", "Give an update on a delayed task."] },
+    { id: "workplace", icon: "🏢", name: "Workplace", questions: ["What are you working on today?", "How would you ask for more time on a task?", "Describe a disagreement with a teammate.", "How would you ask for help?", "Give an update on a delayed task."] },
     { id: "daily-stand-up", icon: "✅", name: "Daily stand-up", questions: ["What did you do yesterday, and what is next?", "Explain something that is blocking you.", "Tell the team your work is finished.", "Say that you need help from another team.", "Explain a change in your plan for today."] },
     { id: "working-from-home", icon: "🏠", name: "Working from home", questions: ["Do you prefer working from home or in an office?", "Describe your work space.", "How do you stay focused at home?", "Tell a funny story from a video call.", "How do you switch off after work?"] },
     { id: "deadlines-and-pressure", icon: "⏳", name: "Deadlines and pressure", questions: ["How do you handle a tight deadline?", "Tell your manager that you will be late.", "Describe your busiest week ever.", "How do you choose what to do first?", "What helps you stay calm?"] },
@@ -43,7 +43,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "work-and-life-balance", icon: "⚖", name: "Work and life balance", questions: ["How do you separate work and home?", "What do you do to recharge?", "Should people answer messages after hours?", "Describe a time you were close to burning out.", "What would a four-day week change for you?"] },
   ] },
   { quip: "Smile. They can hear it.", topics: [
-    { id: "client-meetings", name: "Client meetings", questions: ["Introduce yourself to a new client.", "Explain your project's progress.", "How would you handle an unhappy client?", "Explain why a deadline must move.", "How would you politely refuse a request?"] },
+    { id: "client-meetings", icon: "📞", name: "Client meetings", questions: ["Introduce yourself to a new client.", "Explain your project's progress.", "How would you handle an unhappy client?", "Explain why a deadline must move.", "How would you politely refuse a request?"] },
     { id: "discovery-calls", icon: "🔍", name: "Discovery calls", questions: ["Ask a client about their biggest problem.", "Ask what they have already tried.", "Repeat their needs in your own words.", "Ask about their budget politely.", "Explain what happens after this call."] },
     { id: "presenting-a-proposal", icon: "📊", name: "Presenting a proposal", questions: ["Introduce your solution in one minute.", "Explain why your approach is different.", "Describe the steps of the project.", "Present the cost with confidence.", "Ask for the client's opinion."] },
     { id: "negotiation", icon: "🤝", name: "Negotiation", questions: ["Respond to a request for a discount.", "Suggest a middle ground.", "Explain why the price is fair.", "Ask for more time to decide.", "Close the deal politely."] },
@@ -55,7 +55,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "phone-calls", icon: "📞", name: "Phone calls", questions: ["Answer a business call.", "Ask someone to repeat what they said.", "Leave a clear voice message.", "Say that you will call back later.", "Fix a bad connection politely."] },
   ] },
   { quip: "No passport needed. Just your mouth.", topics: [
-    { id: "travel", name: "Travel", questions: ["Describe a memorable trip.", "Where would you like to visit, and why?", "Ask for directions to a station.", "Check in at a hotel.", "Explain a problem with your booking."] },
+    { id: "travel", icon: "✈", name: "Travel", questions: ["Describe a memorable trip.", "Where would you like to visit, and why?", "Ask for directions to a station.", "Check in at a hotel.", "Explain a problem with your booking."] },
     { id: "at-the-airport", icon: "🛫", name: "At the airport", questions: ["Check in for your flight.", "Ask about a delayed flight.", "Explain that your bag is missing.", "Answer questions at immigration.", "Ask for a window seat."] },
     { id: "hotels", icon: "🏨", name: "Hotels", questions: ["Ask for a quieter room.", "Complain that the shower is broken.", "Ask for tips about the area.", "Ask to check out late.", "Describe the best hotel you have stayed in."] },
     { id: "lost-in-a-city", icon: "🗺", name: "Lost in a city", questions: ["Ask a stranger for directions.", "Explain where you are on the phone.", "Describe how to get to your home.", "Tell me about a time you got lost.", "Ask which bus goes to the centre."] },
@@ -67,7 +67,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "taxis-and-trains", icon: "🚕", name: "Taxis and trains", questions: ["Tell a taxi driver where to go.", "Buy a train ticket.", "Ask if a seat is free.", "Say that you missed your train.", "Chat with a friendly driver."] },
   ] },
   { quip: "Careful, this one makes people hungry.", topics: [
-    { id: "food-and-shopping", name: "Food and shopping", questions: ["What is your favourite dish?", "Order a meal at a restaurant.", "Explain how to cook something simple.", "Return a faulty product.", "Compare online and in-store shopping."] },
+    { id: "food-and-shopping", icon: "🛒", name: "Food and shopping", questions: ["What is your favourite dish?", "Order a meal at a restaurant.", "Explain how to cook something simple.", "Return a faulty product.", "Compare online and in-store shopping."] },
     { id: "eating-out", icon: "🍽", name: "Eating out", questions: ["Book a table for four.", "Ask what the chef recommends.", "Say that your order is wrong.", "Ask for the bill and split it.", "Describe the best meal you have eaten out."] },
     { id: "cooking-at-home", icon: "🍳", name: "Cooking at home", questions: ["What can you cook without a recipe?", "Describe a kitchen disaster.", "Teach me your family's best recipe.", "Who is the best cook in your family?", "What would you cook to impress someone?"] },
     { id: "street-food", icon: "🌮", name: "Street food", questions: ["What street food do you love?", "Describe a famous snack from your city.", "Is street food safe?", "Take a visitor on a food tour.", "What is the strangest thing you have eaten?"] },
@@ -79,7 +79,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "gifts", icon: "🎁", name: "Gifts", questions: ["Describe the best gift you have received.", "How do you choose a gift for someone difficult?", "Do you prefer giving or receiving?", "Pretend to love a terrible gift.", "What would you give your best friend?"] },
   ] },
   { quip: "Try turning your English off and on again.", topics: [
-    { id: "technology", name: "Technology", questions: ["Which app do you use most?", "Explain your job to a child.", "How has AI changed your work?", "Describe a bug you fixed.", "Should people limit screen time?"] },
+    { id: "technology", icon: "💻", name: "Technology", questions: ["Which app do you use most?", "Explain your job to a child.", "How has AI changed your work?", "Describe a bug you fixed.", "Should people limit screen time?"] },
     { id: "smartphones", icon: "📱", name: "Smartphones", questions: ["How many hours a day do you use your phone?", "Could you live without your phone for a week?", "What is on your home screen?", "Describe your very first phone.", "What should phones do next?"] },
     { id: "artificial-intelligence", icon: "🧠", name: "Artificial intelligence", questions: ["How do you use AI in your life?", "What worries you about AI?", "Which job will AI never do well?", "Explain AI to your grandparents.", "Should students use AI for homework?"] },
     { id: "social-media", icon: "🤳", name: "Social media", questions: ["Which social media app do you like most?", "Does social media make us happier?", "Describe a post that made you laugh.", "Have you ever taken a break from it?", "What advice would you give a new user?"] },
@@ -91,7 +91,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "the-future", icon: "🚀", name: "The future", questions: ["What will life be like in fifty years?", "Would you live on Mars?", "Would you ride in a car with no driver?", "What invention would you like to see?", "Are you hopeful about the future?"] },
   ] },
   { quip: "Homework, but you do all the talking.", topics: [
-    { id: "education", name: "Education and learning", questions: ["What are you learning now?", "Why are you improving your English?", "Describe a teacher you remember.", "How do you learn a new skill?", "Are online courses effective?"] },
+    { id: "education", icon: "📚", name: "Education and learning", questions: ["What are you learning now?", "Why are you improving your English?", "Describe a teacher you remember.", "How do you learn a new skill?", "Are online courses effective?"] },
     { id: "school-memories", icon: "🏫", name: "School memories", questions: ["What was your favourite subject, and why?", "Describe your school to me.", "Tell me about a time you got into trouble.", "Who was your best friend at school?", "What would you change about school?"] },
     { id: "learning-english", icon: "🔤", name: "Learning English", questions: ["What is the hardest thing about English?", "How do you practise speaking?", "Tell a story about a funny language mistake.", "Which English word do you love?", "How would better English change your life?"] },
     { id: "books-and-reading", icon: "📚", name: "Books and reading", questions: ["What are you reading at the moment?", "Describe a book that stayed with you.", "Do you prefer paper or screens?", "Tell me the story of your favourite book.", "How would you get a child to love reading?"] },
@@ -103,7 +103,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "learning-from-mistakes", icon: "💡", name: "Learning from mistakes", questions: ["Describe a mistake that taught you a lot.", "Why are people afraid of mistakes?", "How do you react when someone corrects you?", "Tell me about something you gave up too early.", "What would you tell your younger self?"] },
   ] },
   { quip: "Small talk, minus the awkward snacks.", topics: [
-    { id: "social", name: "Social conversations", questions: ["Introduce yourself at a party.", "Describe a close friend.", "What movie did you enjoy recently?", "How would you invite someone to dinner?", "What do you do to relax?"] },
+    { id: "social", icon: "💬", name: "Social conversations", questions: ["Introduce yourself at a party.", "Describe a close friend.", "What movie did you enjoy recently?", "How would you invite someone to dinner?", "What do you do to relax?"] },
     { id: "making-friends", icon: "👋", name: "Making friends", questions: ["How did you meet your closest friend?", "Start a chat with someone new.", "Is it harder to make friends as an adult?", "What makes a good friend?", "Invite a new colleague for coffee."] },
     { id: "family", icon: "👪", name: "Family", questions: ["Tell me about your family.", "Who are you most like in your family?", "Describe a family tradition.", "What do you argue about at home?", "What have your parents taught you?"] },
     { id: "movies-and-shows", icon: "🎬", name: "Movies and shows", questions: ["What are you watching at the moment?", "Tell me the plot of your favourite film.", "Which character are you most like?", "Recommend a show and explain why.", "Do you prefer the cinema or your sofa?"] },
@@ -115,7 +115,7 @@ const GROUPED: { quip: string; topics: Entry[] }[] = [
     { id: "feelings", icon: "😊", name: "Feelings", questions: ["How are you really feeling today?", "What always cheers you up?", "Describe a time you felt proud.", "How do you handle anger?", "Comfort a friend who had a bad day."] },
   ] },
   { quip: "Picture the audience in silly hats.", topics: [
-    { id: "public-speaking", name: "Public speaking", questions: ["Give a one-minute talk about your hobby.", "Persuade us to exercise daily.", "Describe a person who inspires you.", "Share a lesson from a mistake.", "What would you change about your city?"] },
+    { id: "public-speaking", icon: "🎤", name: "Public speaking", questions: ["Give a one-minute talk about your hobby.", "Persuade us to exercise daily.", "Describe a person who inspires you.", "Share a lesson from a mistake.", "What would you change about your city?"] },
     { id: "introducing-yourself-on-stage", icon: "🎤", name: "Introducing yourself on stage", questions: ["Introduce yourself to a hundred people.", "Open a talk with a surprising fact.", "Tell the audience why you are here.", "Share one thing people do not know about you.", "Welcome a guest speaker."] },
     { id: "telling-a-story", icon: "📜", name: "Telling a story", questions: ["Tell me about the best day of your life.", "Tell a story that ends with a surprise.", "Describe a time you were very scared.", "Tell a funny story about yourself.", "Tell a story about a stranger's kindness."] },
     { id: "debates", icon: "⚔", name: "Debates", questions: ["Is it better to be rich or famous?", "Should voting be compulsory?", "Are zoos a good thing?", "Is city life better than village life?", "Should homework be banned?"] },

@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Confetti from "./Confetti";
 import Recorder from "./Recorder";
-import Robot from "./Robot";
+import Yap from "./Yap";
 import Sounds from "./Sounds";
 import Stars from "./Stars";
 import type { Language } from "@/lib/languages";
@@ -117,14 +116,14 @@ export default function LessonGame({ lesson, language, onClose, onNext, onQuiz, 
       </div>
 
       {line && (
-        <div key={step} className="mt-4 text-center">
+        <div key={step} className="slide mt-4 text-center">
           <p className="pop-in stage px-5 py-3 text-lg">{question ? "Quick round! Listen, then pick what Yap said." : lesson.scene}</p>
           <h1 ref={title} tabIndex={-1} className="pop-in mt-4 text-3xl outline-none sm:text-4xl" style={{ "--i": 1 } as React.CSSProperties}>
             {question ? "What did Yap say?" : language.id === "en" ? "Say it like Yap" : <><span className="block text-lg font-normal text-muted">Say this in {language.name}</span>{line.en}</>}
           </h1>
 
-          <div className="pop-in mt-4 flex items-center justify-center gap-5 sm:gap-8" style={{ "--i": 3 } as React.CSSProperties}>
-            <Robot whole className={`w-20 shrink-0 sm:w-28 ${playing ? "is-talking" : ""}`} />
+          <div className="pop-in mt-4 flex items-center justify-center gap-4" style={{ "--i": 3 } as React.CSSProperties}>
+            <Yap className={`w-12 shrink-0 sm:w-14 ${playing ? "is-talking" : ""}`} />
             <div className="line-bubble">
               {question && choice === null ? (
                 <span className="voice-bars" data-on={playing} aria-hidden="true">{[14, 26, 38, 26, 14].map((height, i) => <i key={i} style={{ height, "--i": i } as React.CSSProperties} />)}</span>
@@ -180,9 +179,8 @@ export default function LessonGame({ lesson, language, onClose, onNext, onQuiz, 
 
       {done && (
         <section className="card pop-in relative mt-8 p-8 text-center">
-          {spoken > 0 && <Confetti />}
-          <Robot whole className="mx-auto w-32" />
-          <h1 ref={title} tabIndex={-1} className="mt-4 text-4xl outline-none"><span className="marker">{spoken > 0 ? "You did it!" : "All done"}</span></h1>
+          <Yap className="mx-auto w-14" />
+          <h1 ref={title} tabIndex={-1} className="mt-4 text-4xl outline-none">{spoken > 0 ? "Lesson complete" : "All done"}</h1>
           <p className="mt-3 flex items-center justify-center gap-2 text-2xl font-bold"><Stars earned={1} of={1} className="size-9" />{total} of {maxStars(lesson)}</p>
           <p className="mt-2 text-lg text-muted">{spoken > 0 ? `You said ${spoken} of ${lines.length} lines in ${language.name}.` : "Next time, try saying the lines out loud."}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
