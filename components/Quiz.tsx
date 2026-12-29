@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Yap from "./Yap";
 import Stars from "./Stars";
 import type { LanguageId } from "@/lib/languages";
-import { hint, isRight, makeQuiz, shuffle, type Question, type QuizSource } from "@/lib/quiz";
+import { GAP, hint, isRight, makeQuiz, shuffle, type Question, type QuizSource } from "@/lib/quiz";
 import { useListen } from "@/lib/useListen";
 
 type Props = {
@@ -132,8 +132,23 @@ export default function Quiz({ title, source, language, script = [], back, onClo
             {reply && (
               <div className="pop-in mt-5">
                 <p className={`text-xl font-bold ${reply.right ? "text-success" : "text-error"}`}>{reply.right ? "Yes, that’s it!" : "Not this time."}</p>
-                {!reply.right && question.kind === "type" && <p className="mt-1 text-lg">The answer is <b>{question.answer}</b>.</p>}
+                {!reply.right && question.kind === "type" && <p className="mt-1 text-lg">The answer is <b>{question.answer}</b>{question.text?.includes(GAP) ? <>: {question.text.split(GAP)[0]}<b>{question.answer}</b>{question.text.split(GAP)[1]}</> : "."}</p>}
                 <p lang={lang(question.why)} className="mt-1 text-lg">{question.why}</p>
+                {!reply.right && !!question.compare?.length && (
+                  <div className="card mx-auto mt-4 max-w-xl p-4 text-left">
+                    <h2 className="text-lg">When to use the other {question.compare.length > 1 ? "words" : "word"}</h2>
+                    <ul className="mt-2 space-y-3">
+                      {question.compare.map((rule) => (
+                        <li key={rule.word}>
+                          <p><b lang={lang(rule.word)}>{rule.word}</b>{rule.sound && ` (${rule.sound})`}: {rule.when}</p>
+                          <p lang={lang(rule.used)} className="text-muted">{rule.before}<b>{rule.used}</b>{rule.after}</p>
+                          {rule.roman && <p className="text-muted">{rule.roman.before}<b>{rule.roman.used}</b>{rule.roman.after}</p>}
+                          {rule.en && <p className="text-muted">{rule.en}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {question.kind === "order" && question.roman && <p className="text-muted">{question.roman}</p>}
               </div>
             )}

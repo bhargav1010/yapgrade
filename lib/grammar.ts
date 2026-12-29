@@ -17,8 +17,8 @@ export type ForeignSource = Omit<Source, "trap"> & { sound: string; trap: [wrong
 type Marked = { before: string; used: string; after: string };
 type Extra = { roman?: Marked; en?: string }; // for Hindi and Telugu
 export type Rule = Marked & Extra & { word: string; sound?: string; when: string };
-// part = the drill asks what kind of word it is
-export type Drill = Marked & Extra & { id: string; lesson: string; wrong: { text: string; roman?: string }[]; why: string; part?: string; parts?: string[] };
+// part = the drill asks what kind of word it is, compare = when to use the wrong answers, for the ones the lesson explains
+export type Drill = Marked & Extra & { id: string; lesson: string; wrong: { text: string; roman?: string }[]; why: string; compare: Rule[]; part?: string; parts?: string[] };
 export type GrammarLesson = { id: string; icon: string; title: string; sound?: string; idea: string; rules: Rule[]; trap: { text: string; roman?: string }[]; drills: Drill[]; group: string };
 
 // In these the marked word is the only one of its kind in the sentence, because the quiz also asks you to find it.
@@ -152,10 +152,10 @@ const MIXUPS: Source[] = [
     rules: `very|a lot, and that's fine|The tea is *very* hot, just how I like it.\ntoo|more than you want, so there is a problem|The tea is *too* hot to drink.\nenough|as much as you need. It goes after the describing word|The tea is hot *enough*.`,
     trap: ["He isn't enough tall.", "He isn't tall enough."],
     drills: `This bag is *too* heavy to carry.|very,enough\nShe is not old *enough* to drive.|too,very\nThank you *very* much.|too,enough\nIt's *too* late to call them now.|very,enough\nIs the room big *enough* for ten people?|too,very\nI'm *very* happy to see you!|too,enough\nThese shoes are *too* small to wear.|very,enough\nYou didn't sleep long *enough* to feel rested.|too,very` },
-  { id: "say-tell", icon: "🗣", title: "Say or tell?", idea: "After tell, name the person. After say, name the words.",
-    rules: `said|the words come next|She *said* that she was busy.\ntold|the person comes next|She *told* me that she was busy.\nsay to|say needs “to” before a person|What did he *say to* you?\ntell|fixed phrases: a story, a joke, a lie, the truth|Always *tell* the truth.`,
+  { id: "say-tell", icon: "🗣", title: "Say or tell?", idea: "Tell needs a listener right after it: tell me, tell Ravi. Say goes straight to the words.",
+    rules: `said|when you give the words, without naming the listener first|She *said* that she was busy.\ntold|when the listener comes right after it: told me, told him, told Ravi|She *told* me that she was busy.\nsay to|say needs “to” before a person|What did he *say to* you?\ntell|before the listener, and in fixed phrases: tell a story, a joke, a lie, the truth|Always *tell* the truth.`,
     trap: ["He said me the news.", "He told me the news."],
-    drills: `She *told* me a secret.|said,spoke\nHe *said* that he was hungry.|told,talked\nPlease *tell* the truth.|say,speak\nWhat did you *say*? I didn't hear you.|tell,talk|No person comes next, so use say.\nCan you *tell* me the time?|say,speak|Me is a person, so use tell.\nThey *said* goodbye and left.|told,talked\nMy grandmother *told* us a story.|said,spoke\nHe didn't *say* a word.|tell,talk|A word is what you say, not a person.` },
+    drills: `She *told* me a secret.|said,spoke|“Me” is the listener and comes right after the verb, so use told. We never say “said me”.\nHe *said* that he was hungry.|told,talked|“That he was hungry” is what he said. The sentence does not name a listener, so use said. With a listener, it would be: He told me that he was hungry.\nPlease *tell* the truth.|say,speak|“Tell the truth” is a fixed phrase, like tell a lie and tell a joke. Learn it as one piece.\nWhat did you *say*? I didn't hear you.|tell,talk|You are asking about the words, and no listener is named, so use say. With a listener, it would be: What did you tell me?\nCan you *tell* me the time?|say,speak|“Me” is the listener and comes right after the verb, so use tell. We never say “say me”.\nThey *said* goodbye and left.|told,talked|“Goodbye” is the word they spoke, so use said. We also say hello, sorry and thank you.\nMy grandmother *told* us a story.|said,spoke|“Us” is the listener and comes right after the verb, so use told. “Tell a story” is also a fixed phrase.\nHe didn't *say* a word.|tell,talk|“A word” is what you speak, not a listener, so use say. The whole sentence means he stayed silent.` },
   { id: "make-do", icon: "🔨", title: "Make or do?", idea: "Make creates something. Do is for work and tasks.",
     rules: `make|you create something new, like food, a plan or a noise|I *make* breakfast every day.\nmake|a mistake, a decision, a phone call, friends|Everyone can *make* a mistake.\ndo|work, homework, housework, exercise|I *do* my homework at night.\ndo|a favour, your best, business|Always *do* your best.`,
     trap: ["I did a mistake.", "I made a mistake."],
@@ -198,12 +198,15 @@ function build(name: string, sources: (Source | ForeignSource)[], parts = false)
           const cells = row.split("|");
           const [sentence, wrong, why] = foreign ? [cells[0], cells[3], cells[4]] : cells;
           const s = split(sentence);
-          const rule = list.find((r) => r.word.toLowerCase() === s.used.toLowerCase());
+          const ruleFor = (word: string) => list.find((r) => r.word.toLowerCase() === word.toLowerCase());
+          const rule = ruleFor(s.used);
+          const others = part ? [] : wrong.split(",").map(said);
           return {
             id: `${short}-${i}`, lesson: id, ...s, ...(foreign && { roman: split(cells[1]), en: cells[2] }),
             part, parts: part ? names : undefined,
-            wrong: part ? [] : wrong.split(",").map(said),
-            why: part ? `“${s.used}” is ${article(part)} ${part}. ${About}` : (why ?? (rule ? `Use “${rule.word}” for this: ${rule.when}.` : "")),
+            wrong: others,
+            compare: others.flatMap((o) => ruleFor(o.text) ?? []),
+            why: part ? `“${s.used}” is ${article(part)} ${part}. ${About}` : (why ?? (rule ? `“${rule.word}” is right here: ${rule.when}.` : "")),
           };
         }),
       };

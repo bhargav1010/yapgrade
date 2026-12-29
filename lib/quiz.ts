@@ -1,6 +1,6 @@
 // The quiz after a story, your corrections, an idiom or a grammar lesson: up to ten questions that ask in different ways.
 // Most are built here from what you have just read, so they are always right. The coach writes the rest.
-import type { Drill } from "./grammar";
+import type { Drill, Rule } from "./grammar";
 import { IDIOMS, type Idiom } from "./idioms";
 import type { LanguageId } from "./languages";
 import type { Line } from "./lessons";
@@ -13,7 +13,7 @@ export const QUESTIONS = 10;
 export const GAP = "_____";
 
 export type Option = { text: string; roman?: string };
-type Common = { ask: string; text?: string; roman?: string; why: string; drill?: string }; // why = shown after you answer, drill = the grammar drill it comes from, roman = how the text sounds
+type Common = { ask: string; text?: string; roman?: string; why: string; compare?: Rule[]; drill?: string }; // why = shown after you answer, compare = shown with it after a wrong answer, drill = the grammar drill it comes from, roman = how the text sounds
 export type Pick = Common & { kind: "pick"; options: Option[]; answer: number; listen?: string }; // listen = a line to play, hidden until you answer
 export type Order = Common & { kind: "order"; words: string[] }; // words in the right order
 export type Type = Common & { kind: "type"; answer: string; hint?: string };
@@ -136,7 +136,7 @@ const an = (word: string) => `${/^[aeiou]/.test(word) ? "an" : "a"} ${word}`;
 export function grammarQuiz(drills: Drill[]): Question[] {
   return drills.flatMap((d, i): Question[] => {
     const { id, before, used, after, wrong, part, parts = [], roman: sound, en } = d;
-    const about = { drill: id, why: en ? `${d.why} “${en}”` : d.why };
+    const about = { drill: id, why: en ? `${d.why} “${en}”` : d.why, compare: d.compare };
     const put = (word: string) => before + word + after;
     const hear = (word?: string) => (sound && word ? sound.before + word + sound.after : undefined); // the same sentence, in English letters
     const right: Option = { text: used, roman: sound?.used };
