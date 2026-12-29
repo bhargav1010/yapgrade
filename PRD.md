@@ -26,7 +26,7 @@ Me and one friend. It runs locally first. No login, no database.
 - "Try again" (same question) and "Next question"
 
 **How you spoke** (after every talk)
-- Speed, long pauses, filler words, repeated words; the structure of the answer; the answer in three tones
+- Speed, long pauses, filler words, repeated words, the ups and downs of the voice; the structure of the answer; the answer in three tones
 
 **Ways to practise** (in Improve)
 - Role play with follow-up questions and a review; 30-second challenge; the same talk in 2 minutes, 90 and 60 seconds
@@ -35,7 +35,13 @@ Me and one friend. It runs locally first. No login, no database.
 **Learning another language** (Hindi, Telugu; menus stay in English)
 - For complete beginners: a situation in English, the line in the language, how it sounds in English letters
 - Listen (normal or slow), say it back, get up to 3 stars, then a short listening round
+- Say a whole paragraph after listening: the words that were not heard are marked. The voice is drawn beside Yap's
 - Best stars for each situation are saved in the browser
+
+**Voice** (inside Learn and Improve, all three languages)
+- Improve: after a talk, Yap says the corrected answer with clear ups and downs. Say it again and see before and after
+- Learn: the same words said in different ways: feelings, up or down at the end; in English also word stress and speaking to people
+- Listen, say it, see your voice beside Yap's and what to change. Recordings are measured in the browser and not sent anywhere
 
 **Idioms** (English only)
 - Next to Learn and Improve: meaning, example, voice, a story with the idiom

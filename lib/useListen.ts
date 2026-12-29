@@ -25,7 +25,7 @@ export function useListen(script: string[]) {
     setError("");
     setState(isReady(script) ? "on" : "wait");
     try {
-      await player.current.play(script, lines, slow, () => setState("on"), (part) => { if (mine === latest.current) setWord(wordAt(script[lines[0]], part)); });
+      await player.current.play(script, lines, slow, () => setState("on"), (part) => { if (mine === latest.current) setWord(wordAt(script[lines[0]].replace(/^\[[^\]]*\]\s*/, ""), part)); });
     } catch (e) {
       if (mine === latest.current) setError(e instanceof Error && !(e instanceof TypeError) ? e.message : "The voice could not be reached. Is npm run dev running?");
     }

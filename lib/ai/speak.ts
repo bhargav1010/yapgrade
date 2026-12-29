@@ -85,7 +85,7 @@ export function findLines(wav: Buffer, lines: string[]): [number, number][] {
   }
 
   // Dynamic programming: best[p] = the best score when pause p ends line n.
-  const letters = lines.map((l) => [...l].length + 4);
+  const letters = lines.map((l) => [...l.replace(/\[[^\]]*\]/g, "").trim()].length + 4); // [excited] is a direction for the voice, and not read out
   const total = letters.reduce((a, b) => a + b, 0);
   const cuts = lines.length - 1;
   const speech = (upTo: number) => { // spoken frames before a moment, without the pauses

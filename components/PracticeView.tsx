@@ -141,7 +141,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
             <div className="mt-6">
               <CorrectedText original={heard} feedback={result} />
               <ToneSwitch text={result.polished || result.corrected} language={language} />
-              {delivery && <DeliveryReport delivery={delivery} language={language} />}
+              {delivery && <DeliveryReport delivery={delivery} language={language} corrected={result.corrected} />}
               {sounds && <Sounds job={sounds} />}
               <section className="stage mt-6 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <p className="text-lg"><b>Make it stick.</b> Ten quick questions from your corrections.</p>

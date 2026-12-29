@@ -125,7 +125,7 @@ export default function RolePlay({ scene, onClose }: { scene: Scene; onClose: ()
             {review.fixes.length === 0 && <p className="mt-2 text-success">✓ Nothing to correct. Nicely said.</p>}
           </section>
         </div>
-        {parts.length > 0 && <DeliveryReport delivery={together(parts)} language={language} />}
+        {parts.length > 0 && <DeliveryReport delivery={together(parts)} language={language} together />}
         <div className="mt-6 flex flex-wrap gap-2">
           <button className="btn btn-secondary" onClick={onClose}>All role plays</button>
           <button className="btn btn-primary" onClick={restart}>Play it again</button>

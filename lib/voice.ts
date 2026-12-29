@@ -37,6 +37,14 @@ export function loadVoice(lines: string[]): Promise<Voice> {
   return job;
 }
 
+// The sound of some lines of a recording, first to last, as 16 kHz samples: the same as your own recordings.
+export async function samplesOf(script: string[], first: number, last: number): Promise<Int16Array> {
+  const { url, clips } = await loadVoice(script);
+  const sound = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await (await fetch(url)).arrayBuffer());
+  const part = sound.getChannelData(0).slice(Math.floor(clips[first][0] * 16000), Math.ceil(clips[last][1] * 16000));
+  return Int16Array.from(part, (v) => Math.max(-1, Math.min(1, v)) * 0x7fff);
+}
+
 export class Player {
   private audio: HTMLAudioElement | null = null;
   private turn = 0; // goes up with every play or stop, so an older one knows it is over

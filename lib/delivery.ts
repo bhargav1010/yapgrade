@@ -1,6 +1,7 @@
 // How you spoke, not what you said: speed, long pauses, filler words and repeated words.
 // All of it is worked out in the browser, so it uses no AI requests.
 import type { LanguageId } from "./languages";
+import { hearVoice, type Voice } from "./modulation";
 import { plain } from "./plain";
 
 export type Count = { word: string; count: number };
@@ -12,6 +13,7 @@ export type Delivery = {
   longest: number; // seconds
   fillers: Count[];
   repeats: Count[];
+  voice: Voice | null; // the ups and downs. null = not clear enough, or several answers together
 };
 
 const FRAME = 480; // samples: 30 ms at 16 kHz
@@ -19,7 +21,7 @@ export const LONG = 1.2; // seconds. A shorter pause is just a breath
 export const EASY = [100, 170]; // words a minute that are easy to follow, in English
 
 // --- Pauses: stretches much quieter than your own voice ---
-export function findPauses(samples: Int16Array) {
+export function findPauses(samples: Int16Array, least = LONG) {
   const loud: number[] = [];
   for (let at = 0; at + FRAME <= samples.length; at += FRAME) {
     let sum = 0;
@@ -38,7 +40,7 @@ export function findPauses(samples: Int16Array) {
   for (let i = first, silent = 0; first >= 0 && i <= last; i++) {
     if (!voice[i]) { silent++; continue; }
     const seconds = (silent * FRAME) / 16000;
-    if (seconds >= LONG) pauses.push(seconds);
+    if (seconds >= least) pauses.push(seconds);
     silent = 0;
   }
   return { seconds: first < 0 ? 0 : ((last - first + 1) * FRAME) / 16000, pauses };
@@ -114,6 +116,7 @@ export function describe(samples: Int16Array, text: string, language: LanguageId
     longest: Math.max(0, ...pauses),
     fillers: findFillers(text, language),
     repeats: findRepeats(text, language),
+    voice: hearVoice(samples),
   };
 }
 
@@ -127,5 +130,5 @@ export function together(parts: Delivery[]): Delivery {
   const sum = (of: (d: Delivery) => number) => parts.reduce((n, d) => n + of(d), 0);
   const join = (of: (d: Delivery) => Count[]) => tally(parts.flatMap(of).flatMap((c) => Array<string>(c.count).fill(c.word)));
   const seconds = sum((d) => d.seconds), words = sum((d) => d.words);
-  return { seconds, words, speed: seconds ? Math.round(words / (seconds / 60)) : 0, pauses: sum((d) => d.pauses), longest: Math.max(0, ...parts.map((d) => d.longest)), fillers: join((d) => d.fillers), repeats: join((d) => d.repeats) };
+  return { seconds, words, speed: seconds ? Math.round(words / (seconds / 60)) : 0, pauses: sum((d) => d.pauses), longest: Math.max(0, ...parts.map((d) => d.longest)), fillers: join((d) => d.fillers), repeats: join((d) => d.repeats), voice: null };
 }

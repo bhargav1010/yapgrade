@@ -5,12 +5,14 @@ import GroupHeading from "./GroupHeading";
 import GrammarList from "./GrammarList";
 import IdiomList from "./IdiomList";
 import TopicIcon from "./TopicIcon";
+import TuneList from "./TuneList";
 import WaysToPractise from "./WaysToPractise";
 import Stars from "./Stars";
 import { lessonsFor } from "@/lib/lessons";
 import { grammarFor } from "@/lib/grammar";
 import { IDIOMS } from "@/lib/idioms";
 import { SECTIONS, TOPICS, type Topic } from "@/lib/topics";
+import { tunesFor } from "@/lib/tunes";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMode } from "@/lib/useMode";
 import { useStars } from "@/lib/useStars";
@@ -32,7 +34,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
   const stars = useStars();
   const { mode, learning } = useMode();
   const { id: language } = useLanguage();
-  const topics = mode === "learn" || mode === "improve"; // the other two have their own lists
+  const topics = mode === "learn" || mode === "improve"; // the others have their own lists
   const [heading, things] = {
     learn: ["Pick a story", `${TOPICS.length.toLocaleString("en")} topics`],
     improve: ["Choose a topic", `${TOPICS.length.toLocaleString("en")} topics`],
@@ -48,6 +50,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
   })).filter((s) => s.topics.length > 0);
   // Our own beginner situations come first when you learn a new language.
   const lessons = (learning ? lessonsFor(learning) : []).filter((l) => !term || `${l.title} ${l.scene} ${l.lines.map((x) => x.en).join(" ")}`.toLowerCase().includes(term));
+  const tunes = (learning ? tunesFor(learning) : []).filter((t) => !term || `voice ${t.title} ${t.idea} ${t.takes.map((x) => `${x.name} ${x.text} ${x.en ?? ""}`).join(" ")}`.toLowerCase().includes(term));
   const total = sections.reduce((n, s) => n + s.topics.length, 0);
   const starts = sections.map((_, i) => sections.slice(0, i).reduce((n, s) => n + s.topics.length, 0));
 
@@ -111,6 +114,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
             </ul>
           </section>
         )}
+        {learning && tunes.length > 0 && <TuneList tunes={tunes} language={learning} onOpen={onOpen} />}
         {topics && sections.map((section, s) => starts[s] < count && (
           <section key={section.name} aria-label={section.name} data-hue={s % HUES}>
             <GroupHeading name={section.name} count={section.topics.length} unit="topic" />
@@ -121,7 +125,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
             </ul>
           </section>
         ))}
-        {topics && total === 0 && lessons.length === 0 && <p className="py-6 text-lg text-muted">Nothing matches “{search}”. Chat with Yap to get questions on any topic.</p>}
+        {topics && total === 0 && lessons.length === 0 && tunes.length === 0 && <p className="py-6 text-lg text-muted">Nothing matches “{search}”. Chat with Yap to get questions on any topic.</p>}
         <div ref={more} />
       </div>
     </section>

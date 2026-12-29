@@ -38,14 +38,15 @@ export default function ProgressView({ onClose }: { onClose: () => void }) {
             <LineChart title="Speed" unit="words a minute" about={language === "en" ? `${EASY[0]} to ${EASY[1]} is easy to follow.` : "Watch how it changes. There is no right number."} points={points((t) => t.speed)} band={language === "en" ? EASY : undefined} />
             <LineChart title="Corrections" unit="per 100 words" about="Lower is better." points={points((t) => (t.mistakes === null ? null : share(t.mistakes, t.words)))} />
             <LineChart title="Filler words" unit="per 100 words" about="Lower is better. “Um”, “like” and “you know”." points={points((t) => share(t.fillers, t.words))} />
+            <LineChart title="Voice movement" unit="steps" about="From your low to your high notes, like keys on a piano. Under 4 sounds flat." points={points((t) => t.movement ?? null)} />
             <LineChart title="Long pauses" unit="per 100 words" about="Lower is better." points={points((t) => share(t.pauses, t.words))} />
           </div>
           <details className="card mt-6 p-5">
             <summary className="cursor-pointer font-bold">See the numbers</summary>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left tabular-nums">
-                <thead><tr className="border-b border-line text-muted">{["Day", "Seconds", "Words", "Words a minute", "Corrections", "Fillers", "Long pauses"].map((h) => <th key={h} className="py-2 pr-4 font-normal">{h}</th>)}</tr></thead>
-                <tbody>{[...recent].reverse().map((t) => <tr key={t.at} className="border-b border-line last:border-0">{[date(t.at), t.seconds, t.words, t.speed, t.mistakes ?? "–", t.fillers, t.pauses].map((v, i) => <td key={i} className="py-2 pr-4">{v}</td>)}</tr>)}</tbody>
+                <thead><tr className="border-b border-line text-muted">{["Day", "Seconds", "Words", "Words a minute", "Corrections", "Fillers", "Long pauses", "Voice movement"].map((h) => <th key={h} className="py-2 pr-4 font-normal">{h}</th>)}</tr></thead>
+                <tbody>{[...recent].reverse().map((t) => <tr key={t.at} className="border-b border-line last:border-0">{[date(t.at), t.seconds, t.words, t.speed, t.mistakes ?? "–", t.fillers, t.pauses, t.movement ?? "–"].map((v, i) => <td key={i} className="py-2 pr-4">{v}</td>)}</tr>)}</tbody>
               </table>
             </div>
           </details>

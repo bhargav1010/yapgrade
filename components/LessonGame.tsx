@@ -5,6 +5,7 @@ import Recorder from "./Recorder";
 import Yap from "./Yap";
 import Sounds from "./Sounds";
 import Stars from "./Stars";
+import VoiceMatch from "./VoiceMatch";
 import type { Language } from "@/lib/languages";
 import type { Lesson } from "@/lib/lessons";
 import { score, type Score } from "@/lib/score";
@@ -29,6 +30,7 @@ export default function LessonGame({ lesson, language, onClose, onNext, onQuiz, 
   const [result, setResult] = useState<Score | null>(null);
   const [heard, setHeard] = useState("");
   const [sounds, setSounds] = useState<SoundCheck | null>(null); // English only
+  const [recording, setRecording] = useState<Blob | null>(null); // your voice, to put beside Yap's
   const [choice, setChoice] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false); // the voice is still being made
@@ -95,6 +97,7 @@ export default function LessonGame({ lesson, language, onClose, onNext, onQuiz, 
     // With no stars you said something else, so there is nothing to compare.
     setSounds(language.id === "en" && found.stars > 0 ? checkSounds(wav, lines[step].text) : null);
     setHeard(text);
+    setRecording(found.stars > 0 ? wav : null);
     setResult(found);
     earn(found.stars);
   }
@@ -164,6 +167,7 @@ export default function LessonGame({ lesson, language, onClose, onNext, onQuiz, 
                 <Stars earned={result.stars} className="size-12" />
                 <p className="mt-2 text-xl font-bold">{PRAISE[result.stars]}</p>
                 {result.stars < 3 && <p className="mt-1 text-muted">I heard: <span lang={language.id}>{heard}</span></p>}
+                {recording && <VoiceMatch key={step} wav={recording} script={script} first={script.indexOf(line!.text)} />}
                 {sounds && <Sounds job={sounds} brief />}
               </div>
             )}

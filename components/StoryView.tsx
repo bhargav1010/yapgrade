@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import LessonGame from "./LessonGame";
+import ParagraphGame from "./ParagraphGame";
 import Quiz from "./Quiz";
 import Yap from "./Yap";
 import type { Language } from "@/lib/languages";
@@ -31,6 +32,7 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
   const [attempt, setAttempt] = useState(0);
   const [game, setGame] = useState<Lesson | null>(null);
   const [quiz, setQuiz] = useState(false);
+  const [aloud, setAloud] = useState<number | null>(null); // the paragraph you are saying yourself
   const [now, setNow] = useState(""); // the sentence being read out: "paragraph-sentence"
   const [voiceError, setVoiceError] = useState("");
   const player = useRef(new Player());
@@ -67,7 +69,7 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
   useEffect(() => {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
-  }, [missing, game, quiz]);
+  }, [missing, game, quiz, aloud]);
   useEffect(() => { const p = player.current; return () => p.stop(); }, []);
 
   // One recording for the whole story: its sentences, then its words.
@@ -99,6 +101,7 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
   if (quiz && story) {
     return <Quiz title={story.title} source={{ kind: "story", story, language: learning }} script={script} language={learning} back="Back to the story" onClose={() => setQuiz(false)} />;
   }
+  if (aloud !== null && story) return <ParagraphGame story={story} start={aloud} script={script} language={language} onClose={() => setAloud(null)} onQuiz={() => { setAloud(null); setQuiz(true); }} />;
   if (game) return <LessonGame onQuiz={story ? () => { setGame(null); setQuiz(true); } : undefined} lesson={game} script={story ? script : undefined} language={language} back={story ? "Back to the story" : undefined} onClose={story ? () => setGame(null) : onClose} onNext={onNext} />;
 
   const top = <button className="btn btn-secondary" onClick={onClose}><span aria-hidden="true">←</span> {back}</button>;
@@ -154,9 +157,10 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
             {!english && <p className="mb-3 text-lg">{row("en")}</p>}
             <p lang={language.id} className={english ? "text-xl leading-relaxed" : "text-2xl font-bold"}>{row("text")}</p>
             {!english && <p className="mt-3 text-lg text-muted">{row("roman")}</p>}
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               <button className="btn btn-secondary" aria-label={`Listen to part ${p + 1}`} onClick={() => play(mine)}>Listen</button>
               <button className="btn btn-secondary" aria-label={`Listen to part ${p + 1} slowly`} onClick={() => play(mine, true)}>Slowly</button>
+              <button className="btn btn-secondary" aria-label={`Say part ${p + 1} yourself`} onClick={() => { hush(); setAloud(p); }}>Say the paragraph</button>
             </div>
           </section>
         );
@@ -180,7 +184,8 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-2">
-        <button className="btn btn-primary" onClick={() => { hush(); setGame(storyLesson(id.replace(/^play-/, ""), icon, story)); }}>Now you say it</button>
+        <button className="btn btn-primary" onClick={() => { hush(); setGame(storyLesson(id.replace(/^play-/, ""), icon, story)); }}>Say it line by line</button>
+        <button className="btn btn-primary" onClick={() => { hush(); setAloud(0); }}>Say whole paragraphs</button>
         <button className="btn btn-primary" onClick={() => { hush(); setQuiz(true); }}>Take the quiz</button>
         <button className="btn btn-secondary" onClick={() => { hush(); setNot(story.title.slice(0, 100)); setStory(null); }}>New story</button>
         {onNext && <button className="btn btn-secondary" onClick={onNext}>Next situation</button>}

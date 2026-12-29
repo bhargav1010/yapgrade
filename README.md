@@ -59,6 +59,8 @@ Pick English, Hindi or Telugu in the header. The home screen has these sections:
 - **Learn:** pick a situation or a topic. You get a story of two or three paragraphs: English,
   then the new language, then how it sounds. In English you get just the story, with useful phrases explained. Listen to it, then say five of its lines back for stars. The stars compare
   the words we heard with the line; they do not judge your accent.
+  You can also say a whole paragraph: listen, say all of it, with or without the text, and see which words were heard (`components/ParagraphGame.tsx`).
+  After a line or a paragraph, your voice is drawn beside Yap's. That uses the recording you already have.
 - **Improve:** talk freely or answer a question in that language, and get your mistakes corrected.
   Its first cards are other ways to practise (`lib/ways.ts`):
   - **Role play:** 8 situations (`lib/scenes.ts`). Yap plays the other person and asks follow-up questions, then reviews the conversation. Two requests for each of your turns, two for the review, and one voice request when you press Listen.
@@ -66,6 +68,9 @@ Pick English, Hindi or Telugu in the header. The home screen has these sections:
   - **Say it again, better:** the same talk in 2 minutes, 90 seconds and 60 seconds, then a comparison. About seven requests.
   - **My mistakes:** what you got wrong while speaking comes back after 1, 3, 7 and 14 days (`lib/mistakes.ts`). No requests.
   - **Your progress:** speed, corrections, filler words and pauses over time (`lib/talks.ts`). Only numbers are kept, in this browser.
+- **Say it with feeling** (cards in Learn): say the same words in different ways, such as excited, calm or asking (`lib/tunes.ts`): 10 exercises for English, 5 each for Hindi and Telugu.
+  Listen to Yap, say it, and see your voice drawn beside Yap's. `lib/tuneCheck.ts` checks how your voice moves, not which words you said.
+  Your recordings stay in the browser and use no requests; Yap's voice takes one request for each exercise.
 - **Idioms** (English only): 121 idioms with a meaning and an example, written by hand in `lib/idioms.ts`. Listen, read a story with one, or use it yourself.
 - **Grammar**: short lessons, 34 for English and 16 each for Hindi and Telugu, on parts of speech and words people mix up (has/have/had, in/on/at), written by hand in `lib/grammar.ts`,
   `lib/grammarHindi.ts` and `lib/grammarTelugu.ts`.
@@ -91,6 +96,9 @@ After every talk in Improve you also see:
 
 - **Speed, long pauses, filler words and repeated words.** `lib/delivery.ts` works this out in the browser, with no requests. A long pause is 1.2 seconds or more.
   "Like" and "you know" are counted by simple rules, so the number can be a little off. Repeated words are counted in English only.
+- **Your voice:** how far it moves between low and high notes, and the longest flat stretch (`lib/modulation.ts`). No requests, and it works in every language.
+  Below it, Yap says your corrected answer with clear ups and downs (one voice request, when you press Listen). Then you say it, and see before and after (`components/BetterVoice.tsx`).
+  A long answer is cut to its first sentences. It measures movement only, not feelings. Loudness is left out, because the browser evens out the microphone volume.
 - **How you built it:** your point, a reason, an example and an ending. It comes with the feedback, and a part counts only when its words were really said.
 - **Change the tone:** your answer said casually, politely and professionally. One request, when you press a tone.
 

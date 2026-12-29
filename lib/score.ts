@@ -1,5 +1,6 @@
 // How close was what we heard to the line? Compares letters, not whole words, because speech
 // to text often splits or joins words differently in Indian languages.
+import { diffWords } from "./diff";
 import { plain } from "./plain";
 
 export type Score = { stars: 0 | 1 | 2 | 3; words: { text: string; ok: boolean }[] };
@@ -31,4 +32,20 @@ export function score(target: string, heard: string): Score {
   // One wrong word can turn a sentence around, so it always costs a star.
   const stars = close < 0.45 ? 0 : close < 0.65 || missed > 1 ? 1 : close < 0.8 || missed === 1 ? 2 : 3;
   return { stars, words: marked };
+}
+
+// A whole paragraph, said in one go. English is compared word by word. In Hindi and Telugu the letters are compared, as above.
+export function scoreParagraph(target: string, heard: string, english: boolean): Score {
+  let words = score(target, heard).words;
+  if (english) {
+    const all = target.split(/\s+/).filter(Boolean);
+    let at = 0;
+    words = diffWords(target, heard).flatMap((c) => {
+      const ok = "same" in c;
+      const count = ok ? 1 : c.removed.split(" ").filter(Boolean).length;
+      return all.slice(at, (at += count)).map((text) => ({ text, ok }));
+    }).filter((w) => plain(w.text));
+  }
+  const share = words.filter((w) => w.ok).length / (words.length || 1);
+  return { stars: share >= 0.95 ? 3 : share >= 0.8 ? 2 : share >= 0.5 ? 1 : 0, words };
 }

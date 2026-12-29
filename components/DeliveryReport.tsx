@@ -1,11 +1,14 @@
+import BetterVoice from "./BetterVoice";
+import VoiceReport from "./VoiceReport";
 import { EASY, total, type Count, type Delivery } from "@/lib/delivery";
 import type { LanguageId } from "@/lib/languages";
 
 const list = (counts: Count[]) => counts.map((c) => `“${c.word}” ${c.count}`).join(", ");
 const times = (n: number) => (n === 1 ? "once" : `${n} times`);
 
-// How you spoke: speed, pauses, fillers and repeated words. Worked out in the browser (lib/delivery.ts).
-export default function DeliveryReport({ delivery: d, language }: { delivery: Delivery; language: LanguageId }) {
+// How you spoke: speed, pauses, fillers, repeated words and the ups and downs of your voice. together = several answers in one report, so there is no single voice line.
+// Worked out in the browser (lib/delivery.ts). corrected = your answer without the mistakes, to hear and say again.
+export default function DeliveryReport({ delivery: d, language, together, corrected }: { delivery: Delivery; language: LanguageId; together?: boolean; corrected?: string }) {
   const short = d.words < 8;
   const fillers = total(d.fillers);
   const tiles = [
@@ -32,6 +35,7 @@ export default function DeliveryReport({ delivery: d, language }: { delivery: De
           </div>
         ))}
       </dl>
+      {!short && !together && <div className="mt-6 border-t border-line pt-5"><VoiceReport voice={d.voice} />{corrected && <BetterVoice key={corrected} corrected={corrected} before={d.voice} language={language} />}</div>}
     </section>
   );
 }

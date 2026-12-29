@@ -11,6 +11,7 @@ import PracticeView from "./PracticeView";
 import Quiz from "./Quiz";
 import StoryView from "./StoryView";
 import TopicStage from "./TopicStage";
+import TuneView from "./TuneView";
 import Waves from "./Waves";
 import WayView, { isWay } from "./WayView";
 import { CHAT, openTopic, TOPIC_EVENT } from "@/lib/openTopic";
@@ -20,6 +21,7 @@ import { lessonsFor } from "@/lib/lessons";
 import { LANGUAGES, type LanguageId } from "@/lib/languages";
 import { readTale } from "@/lib/stories";
 import { TOPICS } from "@/lib/topics";
+import { tunesFor } from "@/lib/tunes";
 import { saveGrammarQuiz, useDaily } from "@/lib/useDaily";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMode } from "@/lib/useMode";
@@ -39,6 +41,7 @@ export default function HomeScreen() {
   const { missed } = useDaily(language.id);
   const grammar = grammarFor(language.id);
   const { mode, learning, switched } = useMode();
+  const tunes = tunesFor(language.id).map((t) => ({ ...t, id: `${language.id}:${t.id}`, open: t.id })); // the stars are kept for each language
   const lessons = learning ? lessonsFor(learning) : [];
   const playing = lessons.findIndex((l) => topicId === `play-${l.id}`);
 
@@ -113,6 +116,8 @@ export default function HomeScreen() {
     if (at >= 0) return <IdiomView key={topicId} idiom={IDIOMS[at]} known={IDIOMS.filter((i) => completed(i.id))} onClose={close} onNext={() => openTopic(nextOf(IDIOMS, at).id)} />;
     const lesson = grammar.findIndex((l) => l.id === topicId);
     if (lesson >= 0) return <GrammarView key={topicId} lesson={grammar[lesson]} language={language.id} onClose={close} onNext={() => openTopic(nextOf(grammar, lesson).id)} />;
+    const sung = tunes.findIndex((t) => t.open === topicId);
+    if (sung >= 0) return <TuneView key={`${language.id}:${topicId}`} tune={{ ...tunes[sung], id: tunes[sung].open }} language={language.id} onClose={close} onNext={() => openTopic(nextOf(tunes, sung).open)} />;
     if (topicId === GRAMMAR_DAILY && grammar.some((l) => completed(l.id))) {
       return <Quiz key={language.id} title="Today’s quiz" source={{ kind: "grammar", pick: () => dailyDrills(grammar, missed, completed) }} language={language.id} back="All lessons" onClose={close} onFinish={(asked, wrong) => saveGrammarQuiz(language.id, asked, wrong, true)} />;
     }
@@ -213,7 +218,7 @@ function Peek({ title, lines, language }: { title: string; lines: PeekLine[]; la
       <h2 className="text-base text-muted">{title}</h2>
       <ul className="mt-1 divide-y divide-white/15">
         {lines.map((line, i) => (
-          <li key={line.text} className="py-3 last:pb-0">
+          <li key={line.note + line.text} className="py-3 last:pb-0">
             {line.note && <p className="text-muted"><span className="block first-letter:uppercase">{line.note}</span></p>}
             <p lang={language} className="text-lg"><span className="read" style={{ "--i": i } as React.CSSProperties}>{line.text}</span></p>
           </li>

@@ -26,7 +26,8 @@ type Props = {
   brief?: boolean; // one short line instead of a whole answer: no player
   disabled: boolean;
   onStart: () => void;
-  onTranscript: (text: string, wav: Blob) => void;
+  onTranscript?: (text: string, wav: Blob) => void;
+  onSound?: (wav: Blob) => void | Promise<void>; // only the sound: nothing is sent anywhere, and there are no words
 };
 
 export default function Recorder(props: Props) {
@@ -100,6 +101,10 @@ export default function Recorder(props: Props) {
     setStatus("writing");
     try {
       const wav = await toWav(recording);
+      if (latest.current.onSound) {
+        await latest.current.onSound(wav);
+        return setStatus("idle");
+      }
       const form = new FormData();
       form.append("audio", wav, "answer.wav");
       form.append("language", latest.current.language);
@@ -113,7 +118,7 @@ export default function Recorder(props: Props) {
       }
       if (!res.ok) throw new Error(data.error);
       setStatus("idle");
-      latest.current.onTranscript(data.text, wav); // the parent shows the text and gets feedback
+      latest.current.onTranscript?.(data.text, wav); // the parent shows the text and gets feedback
     } catch (e) {
       // Browser errors (DOMException) mean the audio could not be read.
       const known = e instanceof Error && !(e instanceof DOMException) && !(e instanceof TypeError);
@@ -174,7 +179,7 @@ export default function Recorder(props: Props) {
     idle: unheard ? "I didn’t hear any words. Tap to try again." : props.prompt ? props.prompt : props.brief ? "Your turn. Tap and say it" : playback ? "Tap to speak again" : "Tap to speak",
     starting: ready ? "Get ready…" : "Waiting for the microphone…",
     listening: seconds >= most - 15 ? `${most - seconds} seconds left` : "Yapgrade is listening",
-    writing: "Writing down what you said…",
+    writing: props.onSound ? "Listening to your voice…" : "Writing down what you said…",
   }[status];
 
   return (

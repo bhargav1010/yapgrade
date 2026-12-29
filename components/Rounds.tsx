@@ -86,7 +86,7 @@ export default function Rounds({ question, freeTalk = false, back, onClose, onOt
               {error && <><p role="alert" className="mt-4 rounded-card bg-error-bg p-4 text-error">{error}</p><button className="btn btn-secondary mt-3" onClick={() => check(rounds)}>Try feedback again</button></>}
             </section>
           )}
-          {!finished && <DeliveryReport delivery={last.delivery} language={language} />}
+          {!finished && <DeliveryReport delivery={last.delivery} language={language} corrected={last.feedback?.corrected} />}
           <div className="mt-6 flex flex-wrap gap-2">
             {finished ? (
               <>
@@ -109,6 +109,7 @@ function Compare({ rounds }: { rounds: Round[] }) {
     ["Words", rounds.map((r) => r.delivery.words)],
     ["Words a minute", rounds.map((r) => r.delivery.speed)],
     ["Long pauses", rounds.map((r) => r.delivery.pauses)],
+    ["Voice movement", rounds.map((r) => r.delivery.voice?.movement ?? "–")],
     ["Filler words per 100", rounds.map((r) => share(total(r.delivery.fillers), r.delivery.words))],
     ["Corrections per 100 words", mistakes.map((m) => m ?? "–")],
   ];
