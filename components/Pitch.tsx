@@ -4,7 +4,7 @@ const STEPS = ["listen to it", "say it back", "feel confident", "surprise a frie
 // One line under the home heading that says what the app is for. The last words keep rolling over.
 export default function Pitch({ learning = false }: { learning?: boolean }) {
   return (
-    <p className="pop-in mt-3 text-lg text-muted" style={{ "--i": 4 } as React.CSSProperties}>
+    <p className="pop-in mt-3 text-lg" style={{ "--i": 4 } as React.CSSProperties}>
       {learning ? "Read a short story, then" : "Talk for two minutes. Yapgrade helps you sound"}{" "}
       {/* Screen readers get one plain sentence instead of the moving words. */}
       <span className="sr-only">{learning ? "listen to it, say it back and feel confident." : "more natural, confident and fluent."}</span>

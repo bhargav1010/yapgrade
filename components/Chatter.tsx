@@ -1,6 +1,6 @@
 // Original hand-drawn style characters. SVG has no background and stays sharp at any size.
 const ink = { fill: "none", stroke: "var(--color-ink)", strokeWidth: 4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const ACCENT = "url(#blend)";
+const ACCENT = "var(--bubble, url(#blend))";
 
 export function Waver({ className }: { className?: string }) {
   return (

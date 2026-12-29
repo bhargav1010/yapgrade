@@ -28,7 +28,7 @@ export default function EnterPage() {
       <h1 className="mt-4 text-4xl">Welcome to Yapgrade</h1>
       <label htmlFor="code" className="mt-3 block text-lg text-muted">Enter your access code to start.</label>
       <input id="code" type="password" autoComplete="current-password" required autoFocus value={code} onChange={(e) => setCode(e.target.value)}
-        className="mt-4 w-full rounded-control border border-line bg-white px-4 py-3 text-center text-lg" />
+        className="field mt-4 text-center text-lg" />
       <button className="btn btn-primary mt-4 w-full justify-center" disabled={busy}>{busy ? "Checking…" : "Open Yapgrade"}</button>
       {error && <p role="alert" className="mt-4 rounded-card bg-error-bg p-3 text-error">{error}</p>}
     </form>

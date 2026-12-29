@@ -36,7 +36,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header sticky top-0 z-20 border-b border-line ">
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center gap-3 px-4 sm:px-8 lg:px-12">
-        <Link href="/" className="logo-link flex items-center gap-2 text-2xl font-bold text-primary"
+        <Link href="/" className="logo-link flex min-h-11 items-center gap-2 text-2xl font-black text-ink"
           onClick={(e) => stay(e, () => {
             if (chatting) return hopWithYap(null);
             openTopic(null);

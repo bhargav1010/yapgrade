@@ -5,30 +5,35 @@
   /* Looks (no movement) */
   .topic-row, .topic-card, .btn, .yap-button, .pick { position: relative; }
   .topic-card { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; padding: 18px;
-                text-align: left; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); }
-  .topic-card:hover, .topic-card:focus-visible { border-color: var(--color-ink); box-shadow: 5px 6px 0 var(--color-accent); }
-  .stage { --doodle-fill: #fff; background: var(--blend); border-radius: 24px; }
+                text-align: left; border: 3px solid #fff; border-radius: 24px; background: var(--color-surface); box-shadow: var(--clay); }
+  .topic-card:hover, .topic-card:focus-visible { border-color: var(--color-accent); box-shadow: var(--clay-up); }
+  .stage { --doodle-fill: #fff; background: linear-gradient(120deg, var(--color-mid), var(--lilac) 48%, var(--mint)); border: 3px solid #fff; border-radius: 28px; box-shadow: var(--clay); }
   .bubble { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px;
-            padding: 14px 16px 14px 24px; border: 2px solid var(--color-ink); border-radius: 24px; background: var(--color-surface); }
+            padding: 14px 16px 14px 24px; border: 3px solid var(--color-accent); box-shadow: var(--clay); border-radius: 24px; background: var(--color-surface); }
   /* The bubble's tail, pointing at the character. */
-  .bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit;
-                    border: solid var(--color-ink); border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
+  .bubble::before { content: ""; position: absolute; left: -10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit;
+                    border: solid var(--color-accent); border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
   .bubble:hover, .bubble:focus-visible, .bubble.is-picked { background: linear-gradient(100deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 38%, #fff) 45%, color-mix(in srgb, var(--color-warm) 55%, #fff)); }
   .bubble:hover::before, .bubble:focus-visible::before, .bubble.is-picked::before { background: var(--color-accent); }
-  .bubble-go { flex: none; border-radius: 999px; background: var(--night); color: #fff; padding: 6px 16px; font-weight: 700; font-size: 14px; }
-  /* Topic icons: line drawings on a blob of the theme gradient, like the characters. */
+  .bubble-go { flex: none; border-radius: 14px; background: var(--night); color: #fff; padding: 7px 16px 9px; font-weight: 700; font-size: 16px; line-height: 1.3; box-shadow: inset 0 -3px 0 rgb(30 27 75 / 24%); }
+  /* Topic icons: line drawings on a soft tile. */
   .glyph { position: relative; display: grid; flex: none; place-items: center; aspect-ratio: 1; container-type: inline-size; }
-  .glyph::before { content: ""; position: absolute; inset: 8%; border-radius: 47% 53% 58% 42% / 52% 44% 56% 48%; background: var(--blob, var(--blend)); }
+  .glyph::before { content: ""; position: absolute; inset: 0; border-radius: 30%; background: var(--blob, var(--lilac)); box-shadow: inset 0 2px 2px rgb(255 255 255 / 80%), inset 0 -4px 0 rgb(30 27 75 / 8%); }
   .stage .glyph { --blob: #fff; }
-  /* Neighbours get different colours of the same gradient. */
-  li:nth-child(3n + 2) > .topic-row { --blob: linear-gradient(160deg, var(--color-warm), color-mix(in srgb, var(--color-warm) 50%, #fff) 45%, color-mix(in srgb, var(--color-accent) 62%, #fff)); }
-  li:nth-child(3n) > .topic-row { --blob: linear-gradient(200deg, color-mix(in srgb, var(--color-accent) 34%, #fff), var(--color-accent)); }
+  /* Neighbours get different colours. */
+  li:nth-child(6n + 2) > .topic-row { --blob: var(--mint); }
+  li:nth-child(6n + 3) > .topic-row { --blob: var(--peach); }
+  li:nth-child(6n + 4) > .topic-row { --blob: var(--sky); }
+  li:nth-child(6n + 5) > .topic-row { --blob: var(--pink); }
+  li:nth-child(6n) > .topic-row { --blob: var(--sun); }
   .glyph-char { position: relative; font-family: "Noto Emoji"; font-variant-emoji: text; font-size: 56cqw; line-height: 1; }
 
-  .topic-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; min-height: 72px; padding: 8px 14px 8px 10px; text-align: left;
-               font-weight: 700; line-height: 1.25; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); }
-  @media (max-width: 639px) { .topic-row { gap: 8px; padding-inline: 8px; font-size: 14px; } }
-  .topic-row:hover, .topic-row:focus-visible { border-color: var(--color-ink); background: linear-gradient(135deg, #fff 40%, color-mix(in srgb, var(--color-accent) 24%, #fff) 75%, color-mix(in srgb, var(--color-warm) 38%, #fff)); box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--color-accent) 45%, rgb(0 0 0 / 40%)); }
+  .topic-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; min-height: 72px; padding: 10px 14px 12px 12px; text-align: left;
+               font-weight: 700; line-height: 1.25; border: 3px solid #fff; border-radius: 22px; background: var(--color-surface); box-shadow: var(--clay); }
+  @media (max-width: 639px) { .topic-row { gap: 8px; padding-inline: 8px; font-size: 15px; } }
+  /* The first situations stand taller, with a big picture. */
+  .topic-row.is-tall { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px 18px; font-size: 18px; }
+  .topic-row:hover, .topic-row:focus-visible { border-color: var(--color-accent); box-shadow: var(--clay-up); }
 
   /* The whole home page scrolls under the header. A group's title stays in view while you pass its cards. */
   .topic-list { margin-inline: -8px; padding: 0 8px 32px; }
@@ -36,8 +41,8 @@
   .topic-heading { position: sticky; top: 68px; z-index: 1; margin-inline: -8px; padding: 14px 8px 4px; background: var(--color-page); }
 
   /* Yap's button in the header: the robot peeks out over the edge. */
-  .yap-button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 2px 18px 2px 10px; border: 2px solid var(--color-ink);
-                border-radius: 999px; background: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 22%, #fff), #fff 45%, color-mix(in srgb, var(--color-warm) 42%, #fff)); font-weight: 700; white-space: nowrap; }
+  .yap-button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 2px 18px 4px 10px;
+                border-radius: 18px; background: var(--mint); box-shadow: var(--clay), 0 0 0 2px #fff; font-weight: 700; white-space: nowrap; }
   .close-topic { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
   .close-topic:hover { background: var(--color-surface); }
   /* Top left of the chat, under the header. */
@@ -52,7 +57,7 @@
   .talk-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px calc(50vw - 50%); margin-inline: calc(50% - 50vw); } /* as wide as the window, so the scrollbar never covers the messages */
   .say { width: fit-content; max-width: 85%; padding: 10px 16px; border-radius: 20px; overflow-wrap: anywhere; }
   .say-me { margin-left: auto; border-bottom-right-radius: 4px; background: var(--night); color: #fff; }
-  .say-yap { border: 2px solid var(--color-ink); border-bottom-left-radius: 4px; background: var(--color-surface); }
+  .say-yap { border: 3px solid var(--color-accent); border-bottom-left-radius: 4px; background: var(--color-surface); }
 
   /* The rolling words in the home description. They share one spot; only the first shows without motion. */
   .pitch-words { display: inline-grid; justify-items: center; overflow: hidden; vertical-align: bottom; padding: 0 12px; border-radius: 999px;
@@ -62,13 +67,13 @@
   .pitch-words > span + span { opacity: 0; }
 
   /* The language menu in the header. */
-  .language { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 7px; border: 1px solid var(--color-line);
-              border-radius: 999px; background: var(--color-surface); font-weight: 700; white-space: nowrap; }
+  .language { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 7px; border-radius: 18px;
+              background: var(--color-surface); box-shadow: var(--clay), 0 0 0 2px var(--color-line); font-weight: 700; white-space: nowrap; }
   @media (max-width: 639px) { .language { gap: 6px; padding-right: 10px; } }
   @media (max-width: 379px) { .language { padding-right: 7px; } .language-arrow { display: none; } .yap-button { gap: 4px; padding-right: 12px; } }
-  .language:hover, .language[aria-expanded="true"] { border-color: var(--color-ink); }
+  .language:hover, .language[aria-expanded="true"] { box-shadow: var(--clay), 0 0 0 2px var(--color-primary); }
   .language[aria-expanded="true"] .language-arrow { transform: rotate(180deg); }
-  .language-badge { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--blend); font-size: 14px; font-weight: 700; line-height: 1; }
+  .language-badge { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: var(--color-mid); font-size: 14px; font-weight: 700; line-height: 1; }
   .language-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: 248px; padding: 10px; border: 1px solid var(--color-line); border-radius: 22px;
                    background: var(--color-surface); box-shadow: 0 20px 44px -14px color-mix(in srgb, var(--color-ink) 38%, transparent); }
   .language-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px 6px 8px; border-radius: 14px; text-align: left; line-height: 1.3; }
@@ -76,18 +81,36 @@
   .language-item:focus-visible { outline-offset: -2px; }
   .language-item[aria-checked="true"] { background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 38%, #fff), color-mix(in srgb, var(--color-warm) 55%, #fff)); }
 
-  /* Learn, Improve, Idioms and Grammar: drawn characters. The chosen one is coloured in and steps forward,
-     and one highlighter stroke slides under its name. */
-  .mode { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); width: 100%; }
-  @media (min-width: 640px) { .mode { width: calc(var(--count) * 116px); margin-inline: auto; } }
-  .mode::before { content: ""; position: absolute; bottom: 6px; left: 0; width: calc(100% / var(--count)); height: 12px; transform: translateX(calc(var(--at) * 100%));
-                  background: linear-gradient(90deg, var(--color-accent), var(--color-warm)) center / 84px 100% no-repeat; }
-  .mode button { --mode-fill: #fff; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px 2px;
-                 border-radius: 16px; font-size: 18px; font-weight: 700; color: var(--color-muted); }
-  .mode button[aria-pressed="true"] { --mode-fill: initial; }
-  .mode button[aria-pressed="true"], .mode button:hover { color: var(--color-ink); }
-  .mode-art { width: 60px; overflow: visible; transform: scale(.86); transform-origin: 50% 100%; }
-  .mode button[aria-pressed="true"] .mode-art { transform: scale(1.08); }
+  /* Learn, Improve, Idioms and Grammar: clay tiles, each with its own colour and character. The chosen tile is filled in. */
+  .mode { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 8px; }
+  .mode button { --mode-fill: var(--tile); position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 92px; padding: 8px 4px;
+                 border: 3px solid #fff; border-radius: 22px; background: var(--color-surface); box-shadow: var(--clay); line-height: 1.25; }
+  .mode button:nth-child(1) { --tile: var(--sky); }
+  .mode button:nth-child(2) { --tile: var(--pink); }
+  .mode button:nth-child(3) { --tile: var(--sun); }
+  .mode button:nth-child(4) { --tile: var(--mint); }
+  .mode button:hover { box-shadow: var(--clay-up); }
+  .mode button[aria-pressed="true"] { --mode-fill: #fff; border-color: var(--color-primary); background: var(--tile); }
+  .mode-name { display: block; font-size: 16px; font-weight: 900; }
+  .mode-about { display: none; color: var(--color-muted); font-size: 15px; }
+  .mode button[aria-pressed="true"] .mode-about { color: var(--color-ink); }
+  .mode-art { flex: none; width: 52px; overflow: visible; }
+  @media (min-width: 768px) {
+    .mode { gap: 16px; }
+    .mode button { flex-direction: row; gap: 14px; padding: 12px 18px; text-align: left; }
+    .mode-name { font-size: 20px; }
+    .mode-art { width: 60px; }
+  }
+  @media (max-width: 419px) { .mode { gap: 6px; } .mode-name { font-size: 14px; } }
+  @media (min-width: 1024px) { .mode-about { display: block; } }
+
+  /* The welcome panel */
+  .hero { --bubble: #fff; position: relative; margin-top: 20px; padding: 28px 20px; border: 3px solid #fff; border-radius: 32px;
+          background: linear-gradient(120deg, var(--color-mid), var(--lilac) 48%, var(--mint)); box-shadow: var(--clay); }
+  .hero .marker { background-image: linear-gradient(90deg, #fff, #fff); margin-inline: -6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  @media (min-width: 768px) { .hero { padding: 40px 48px; } }
+  .hero-pair { display: flex; align-items: flex-end; justify-content: center; gap: 20px; }
+
   .mode-art :is(.m-page, .m-mouth, .m-wave, .m-piece) { transform-box: fill-box; transform-origin: center; }
   .mode-art .m-page { transform-origin: 0 100%; }
   .m-cat { transform: translateY(28px); } /* only the ears and eyes look out of the bag */
@@ -103,21 +126,21 @@
   .sentence { display: inline; border-radius: 6px; text-align: left; font-weight: inherit; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .sentence:hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
   .sentence[data-on="true"] { background: color-mix(in srgb, var(--color-warm) 75%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-warm) 75%, transparent); }
-  .word { width: 100%; height: 100%; padding: 12px 16px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); text-align: left; }
-  .word:hover, .word[data-on="true"] { border-color: var(--color-ink); background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 30%, #fff), color-mix(in srgb, var(--color-warm) 50%, #fff)); }
+  .word { width: 100%; height: 100%; padding: 12px 16px; border: 3px solid #fff; border-radius: 20px; background: var(--color-surface); box-shadow: var(--clay); text-align: left; }
+  .word:hover, .word[data-on="true"] { border-color: var(--color-primary); background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 30%, #fff), color-mix(in srgb, var(--color-warm) 50%, #fff)); }
 
   /* The lesson game */
-  .progress { flex: 1; height: 12px; overflow: hidden; border-radius: 999px; background: var(--color-line); }
-  .progress span { display: block; height: 100%; border-radius: 999px; background: var(--blend); transition: width 500ms cubic-bezier(.3, 1.3, .5, 1); }
-  .line-bubble { position: relative; min-width: 0; padding: 18px 24px; text-align: left; border: 2px solid var(--color-ink); border-radius: 24px; background: var(--color-surface); }
-  .line-bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit;
-                         border: solid var(--color-ink); border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
+  .progress { flex: 1; height: 16px; overflow: hidden; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 2px var(--color-line), inset 0 4px 5px rgb(49 46 129 / 14%); }
+  .progress span { display: block; height: 100%; border-radius: 999px; background: var(--color-go); box-shadow: inset 0 3px 0 rgb(255 255 255 / 35%); transition: width 500ms cubic-bezier(.3, 1.3, .5, 1); }
+  .line-bubble { position: relative; min-width: 0; padding: 18px 24px; text-align: left; border: 3px solid var(--color-accent); box-shadow: var(--clay); border-radius: 24px; background: var(--color-surface); }
+  .line-bubble::before { content: ""; position: absolute; left: -10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit;
+                         border: solid var(--color-accent); border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
   .word-ok { color: var(--color-success); }
   .word-miss { text-decoration: underline wavy var(--color-error) 2px; text-underline-offset: 8px; }
   .star { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: 1.8; stroke-linejoin: round; }
-  .star-on { fill: var(--color-warm); }
-  .pick { width: 100%; min-height: 56px; padding: 10px 20px; border: 2px solid var(--color-line); border-radius: 16px; background: var(--color-surface); font-size: 18px; font-weight: 700; }
-  .pick:not(:disabled):hover { border-color: var(--color-ink); background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 38%, #fff), color-mix(in srgb, var(--color-warm) 55%, #fff)); }
+  .star-on { fill: var(--color-star); }
+  .pick { width: 100%; min-height: 56px; padding: 12px 20px 15px; border: 3px solid var(--color-line); border-radius: 20px; background: var(--color-surface); box-shadow: var(--clay); font-size: 18px; font-weight: 700; }
+  .pick:not(:disabled):hover { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-mid) 35%, #fff); }
   .pick[data-state="right"] { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); }
   .pick[data-state="wrong"] { border-color: var(--color-error); background: var(--color-error-bg); color: var(--color-error); }
   .pick[data-state="rest"] { opacity: .5; }
@@ -133,6 +156,7 @@
   .orb-bars { display: flex; align-items: center; gap: 5px; height: 48px; }
   .orb-bars i { width: 6px; border-radius: 9px; background: linear-gradient(#fff, var(--color-accent)); }
   .orb-bars i:nth-child(n + 4) { background: linear-gradient(#fff, var(--color-warm)); }
+  .hero .orb-blob { background: #fff; }
   .orb:disabled { cursor: progress; }
   /* Listening: the round button flattens into a line, and the line becomes the wave. */
   .orb:is([data-state="starting"], [data-state="listening"]) {
@@ -167,9 +191,10 @@
     27%, 100% { opacity: 0; transform: translateY(-100%); }
   }
 
-  .mode::before { transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
-  .mode-art, .m-cat, .m-piece { transition: transform 420ms cubic-bezier(.3, 1.9, .5, 1); }
-  .mode button:active .mode-art { transform: scale(.8); }
+  .mode button { transition: transform 200ms cubic-bezier(.34, 1.56, .64, 1), background-color 200ms, box-shadow 200ms; }
+  .mode button:hover { transform: translateY(-3px); }
+  .mode button:active { transform: scale(.97); }
+  .m-cat, .m-piece { transition: transform 420ms cubic-bezier(.3, 1.9, .5, 1); }
   /* They act once when chosen, and again when you point at them. */
   .mode button:is(:hover, [aria-pressed="true"]) .m-page { animation: m-page 900ms ease-in-out; }
   .mode button:is(:hover, [aria-pressed="true"]) .m-mouth { animation: m-talk 220ms ease-in-out 6 alternate; }
@@ -230,9 +255,9 @@
   @keyframes draw { from { background-size: 0 34%; } }
 
   /* --- Buttons --- */
-  .btn { transition: transform 200ms cubic-bezier(.3, 1.8, .5, 1), border-color 150ms; }
+  .btn { transition: transform 200ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 200ms; }
   .btn:not(:disabled):hover { transform: translateY(-2px); }
-  .btn:not(:disabled):active { transform: scale(.95); }
+  .btn:not(:disabled):active { transform: translateY(2px) scale(.97); }
   .btn:hover .dice { animation: roll 600ms ease-in-out; }
   .btn:disabled .dice { animation: roll 500ms linear infinite; }
   @keyframes roll { to { transform: rotate(360deg); } }
@@ -257,7 +282,7 @@
   .bubble:hover::after { content: ""; position: absolute; inset: -4px -4px -4px -14px; border-radius: inherit; }
 
   .topic-row { transition: transform 240ms cubic-bezier(.3, 1.8, .5, 1), box-shadow 200ms, border-color 150ms; }
-  .topic-row:hover, .topic-row:focus-visible { transform: translate(-1px, -3px) rotate(-.8deg); }
+  .topic-row:hover, .topic-row:focus-visible { transform: translateY(-4px); }
   .topic-row:active { transform: scale(.96); }
   /* --- Yap the robot --- */
   .bot-head { transform-origin: 80px 100px; animation: bot-tilt 5s ease-in-out infinite; }
@@ -278,7 +303,7 @@
   .act:is(:hover, :focus-visible, .stage) .glyph-char { animation: jig 1.5s ease-in-out infinite; }
   .act:is(:hover, :focus-visible, .stage) .glyph::before { animation: blob 3s ease-in-out infinite; }
   @keyframes jig { 0%, 100% { transform: none; } 20% { transform: translateY(-9%) rotate(-10deg); } 45% { transform: translateY(0) rotate(8deg) scale(1.08, .94); } 70% { transform: translateY(-5%) rotate(-5deg); } }
-  @keyframes blob { 50% { border-radius: 58% 42% 45% 55% / 44% 57% 43% 56%; transform: rotate(16deg); } }
+  @keyframes blob { 50% { border-radius: 42%; transform: rotate(8deg); } }
 
   /* --- The two home characters --- */
   .c-bubble { animation: bob 3.4s ease-in-out infinite; }
@@ -342,8 +367,8 @@
   .confetti { display: block; }
   .confetti i { position: absolute; top: -14px; left: calc(var(--x) * 1%); width: 9px; height: 14px; border-radius: 3px; background: var(--color-accent);
                 animation: fall 1.9s calc(var(--i) * 45ms) ease-in both; }
-  .confetti i:nth-child(3n) { background: var(--color-ink); border-radius: 50%; height: 9px; }
-  .confetti i:nth-child(3n + 1) { background: var(--color-success); }
+  .confetti i:nth-child(3n) { background: var(--color-star); border-radius: 50%; height: 9px; }
+  .confetti i:nth-child(3n + 1) { background: var(--color-go); }
   @keyframes fall { 80% { opacity: 1; } to { opacity: 0; transform: translate(calc((var(--x) - 50) * .8px), 340px) rotate(540deg); } }
 }
 

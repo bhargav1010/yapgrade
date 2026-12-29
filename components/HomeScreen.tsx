@@ -6,6 +6,7 @@ import ChatView from "./ChatView";
 import GrammarView from "./GrammarView";
 import HomeExplorer from "./HomeExplorer";
 import IdiomView from "./IdiomView";
+import ModeSwitch from "./ModeSwitch";
 import Pitch from "./Pitch";
 import PracticeView from "./PracticeView";
 import Quiz from "./Quiz";
@@ -95,6 +96,10 @@ export default function HomeScreen() {
   const start = mode === "idioms" ? nextOf(IDIOMS) : { id: mode === "grammar" ? nextOf(grammar).id : `play-${upNext?.id}`, text: mode === "grammar" ? nextOf(grammar).title : upNext?.title };
   const startName = start.text && start.text[0].toUpperCase() + start.text.slice(1);
 
+  // Your progress in this section.
+  const list = mode === "idioms" ? IDIOMS.map((i) => i.id) : mode === "grammar" ? grammar.map((l) => l.id) : lessons.map((l) => `${language.id}:${l.id}`);
+  const finished = list.filter((id) => stars[id] !== undefined).length;
+
   if (topicId) {
     const completed = (id: string) => stars[id] !== undefined;
     const idiom = language.id === "en" ? IDIOMS.findIndex((i) => i.id === topicId) : -1;
@@ -129,39 +134,45 @@ export default function HomeScreen() {
         <button className="btn btn-secondary pop-in mb-2" onClick={back}>← Back</button>
       )}
       <ViewTransition exit="hero-away" enter="hero-back" default="none">
-        <div ref={watchTop} className="relative">
-          {!talking && (
-            <>
-              <Waver className="pointer-events-none absolute bottom-0 left-0 hidden w-44 lg:block xl:w-52" />
-              <Listener className="pointer-events-none absolute right-0 bottom-0 hidden w-44 lg:block xl:w-52" />
-            </>
-          )}
+        <div ref={watchTop}>
+          {!talking && <ModeSwitch />}
           {mode !== "improve" ? (
-            <div className="pop-in text-center">
-              <h1 className="mt-1 text-4xl sm:text-5xl"><span lang={learning ? language.id : "en"} className="marker">{mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk}</span></h1>
-              {learning ? <Pitch learning /> : <p className="pop-in mt-3 text-lg text-muted">{mode === "grammar" ? language.id === "en" ? "Has or had? In or on? Learn the rule, then try it." : `See how ${language.name} works, one small rule at a time.` : "See what it means, hear it, then use it yourself."}</p>}
-              <button className="orb mx-auto mt-10" aria-label={`Start: ${startName}`} onClick={() => openTopic(start.id)}>
-                <span className="orb-blob" /><span className="orb-blob" />
-                <span className="orb-core"><svg viewBox="0 0 24 24" className="size-12" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.500v13l10.500-6.500Z" /></svg></span>
-              </button>
-              <p className="relative mt-6 font-bold">{mode === "idioms" || mode === "grammar" ? "Next" : "Start"}: {startName}</p>
+            <div className="hero pop-in grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+              <div>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl"><span lang={learning ? language.id : "en"} className="marker">{mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk}</span></h1>
+                {learning ? <Pitch learning /> : <p className="mt-3 text-lg">{mode === "grammar" ? language.id === "en" ? "Has or had? In or on? Learn the rule, then try it." : `See how ${language.name} works, one small rule at a time.` : "See what it means, hear it, then use it yourself."}</p>}
+                <button className="btn btn-primary btn-big mt-6" onClick={() => openTopic(start.id)}>
+                  <svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.500v13l10.500-6.500Z" /></svg>
+                  <span>{mode === "learn" ? "Start" : "Next"}: {startName}</span>
+                </button>
+                <div className="mt-6 flex max-w-md items-center gap-3">
+                  <div className="progress" role="progressbar" aria-label="Completed" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={finished}><span style={{ width: `${(finished / list.length) * 100}%` }} /></div>
+                  <span className="shrink-0 font-bold">{finished} of {list.length} done</span>
+                </div>
+              </div>
+              <div className="hero-pair"><Waver className="w-28 sm:w-40 xl:w-52" /><Listener className="w-28 sm:w-40 xl:w-52" /></div>
             </div>
-          ) : <PracticeView
-            key={session}
-            label=""
-            question={language.freeTalk}
-            nextHref={null}
-            level="intermediate"
-            freeTalk
-            intro={!talking && <Pitch />}
-            onStart={() => setTalking(true)}
-            onBack={back}
-          />}
-          {/* Smaller screens: the pair sits under the button. */}
-          {!talking && (
-            <div className="mx-auto flex max-w-sm justify-between lg:hidden">
-              <Waver className="w-32" />
-              <Listener className="w-32" />
+          ) : (
+            <div className={talking ? "" : "hero"}>
+              {!talking && (
+                <>
+                  <Waver className="pointer-events-none absolute bottom-6 left-10 hidden w-44 lg:block xl:w-52" />
+                  <Listener className="pointer-events-none absolute right-10 bottom-6 hidden w-44 lg:block xl:w-52" />
+                </>
+              )}
+              <PracticeView
+                key={session}
+                label=""
+                question={language.freeTalk}
+                nextHref={null}
+                level="intermediate"
+                freeTalk
+                intro={!talking && <Pitch />}
+                onStart={() => setTalking(true)}
+                onBack={back}
+              />
+              {/* Smaller screens: the pair sits under the button. */}
+              {!talking && <div className="hero-pair mt-8 lg:hidden"><Waver className="w-28" /><Listener className="w-28" /></div>}
             </div>
           )}
         </div>

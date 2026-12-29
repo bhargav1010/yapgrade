@@ -58,17 +58,19 @@ Me and one friend. It runs locally first. No login, no database.
 ## 5. Design
 | Token | Value |
 |---|---|
-| Background | #F5F9F9 |
+| Background | #EEF2FF |
 | Surface | #FFFFFF |
-| Text / Muted | #0F1618 / #575C5D |
-| Primary | #0F1618 |
-| Accent (highlighter, characters) | gradient from #7FDAEA through #BDEAE8 to #FFE993 |
-| Error | #A3203A on #FCE4E8 |
-| Success | #0B5A6B on #DFEAEC (deep teal) |
-| Border | #DDDEDF |
+| Text / Muted | #1E1B4B / #475569 |
+| Primary (buttons, links) | #4F46E5 |
+| Characters and highlighter | gradient from #A5B4FC through #C7D2FE to #A7F3D0 |
+| Tiles | #DDD6FE, #BBF7D0, #FED7AA, #BAE6FD, #FBCFE8, #FDE68A |
+| Progress / Stars | #16A34A / #FBBF24 |
+| Error | #B91C1C on #FEE2E2 |
+| Success | #166534 on #DCFCE7 |
+| Border | #C7D2FE |
 
-Lato for headings and body. Minimum text 14 px.
-12 px card corners, pill buttons and fields, no heavy shadows. Works on desktop and mobile widths.
+Lato for headings (extra bold) and body. Minimum text 14 px.
+Soft clay: 24 px card corners, a light top edge, a shaded bottom edge and one soft shadow. Works on desktop and mobile widths.
 Mark mistakes with strikethrough and arrows, not colour alone.
 
 ## 6. Stack

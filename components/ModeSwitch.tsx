@@ -5,7 +5,7 @@ import { modesFor, setMode, useMode, type Mode } from "@/lib/useMode";
 
 // Drawn in the same hand as the topic characters. The m-* parts move (see motion.css).
 const ink = { fill: "none", stroke: "var(--color-ink)", strokeWidth: 4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const body = { ...ink, fill: "var(--mode-fill, url(#blend))" } as const; // white until you choose it
+const body = { ...ink, fill: "var(--mode-fill, url(#blend))" } as const; // coloured by .mode in motion.css
 const Eyes = ({ d }: { d: string }) => <g className="d-blink"><path {...ink} strokeWidth={5} d={d} /></g>;
 
 const MODES: { id: Mode; name: string; about: string; drawing: React.ReactNode }[] = [
@@ -37,7 +37,7 @@ const MODES: { id: Mode; name: string; about: string; drawing: React.ReactNode }
   },
   {
     // Let the cat out of the bag.
-    id: "idioms", name: "Idioms", about: "Say it like a native speaker",
+    id: "idioms", name: "Idioms", about: "Sound like a native",
     drawing: (
       <>
         <g className="m-cat">
@@ -63,17 +63,17 @@ const MODES: { id: Mode; name: string; about: string; drawing: React.ReactNode }
   },
 ];
 
-// The sections of the home screen: a character for each, and a highlighter under the one you chose.
+// The sections of the home screen: a tile with a character for each.
 export default function ModeSwitch() {
   const { mode } = useMode();
   const shown = modesFor(useLanguage().id);
   const modes = MODES.filter((m) => shown.includes(m.id));
   return (
-    <div className="mode" role="group" aria-label="Section" style={{ "--count": modes.length, "--at": modes.findIndex((m) => m.id === mode) } as React.CSSProperties}>
+    <div className="mode" role="group" aria-label="Section" style={{ "--count": modes.length } as React.CSSProperties}>
       {modes.map((m) => (
-        <button key={m.id} title={m.about} aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
+        <button key={m.id} aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
           <svg viewBox="0 0 120 112" className="mode-art" aria-hidden="true">{m.drawing}</svg>
-          <span>{m.name}</span>
+          <span><span className="mode-name">{m.name}</span><span className="mode-about">{m.about}</span></span>
         </button>
       ))}
     </div>

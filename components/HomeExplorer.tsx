@@ -3,7 +3,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import GrammarList from "./GrammarList";
 import IdiomList from "./IdiomList";
-import ModeSwitch from "./ModeSwitch";
 import TopicIcon from "./TopicIcon";
 import Stars from "./Stars";
 import { lessonsFor } from "@/lib/lessons";
@@ -74,11 +73,9 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
 
   return (
     <section className="mt-8">
-      <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr]">
-        <h2 className="text-3xl">{heading}</h2>
-        {/* On a small screen the sections come first, then the title of what they show. */}
-        <div className="order-first sm:col-span-2 lg:order-none lg:col-span-1"><ModeSwitch /></div>
-        <input type="search" aria-label="Search" className="field lg:max-w-xs lg:justify-self-end" value={search}
+      <div className="grid items-center gap-3 sm:grid-cols-2">
+        <h2 className="text-3xl sm:text-4xl">{heading}</h2>
+        <input type="search" aria-label="Search" className="field sm:max-w-sm sm:justify-self-end" value={search}
           placeholder={`Search ${things}`} onChange={(e) => find(e.target.value)} />
       </div>
 
@@ -91,8 +88,8 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
               {lessons.map((lesson, i) => (
                 <li key={lesson.id} className="pop-in" style={{ "--i": i } as React.CSSProperties}>
-                  <button className="topic-row act" onClick={() => onOpen(`play-${lesson.id}`)}>
-                    <span className="glyph w-10 sm:w-14" aria-hidden="true"><span className="glyph-char">{lesson.icon}</span></span>
+                  <button className="topic-row is-tall act" onClick={() => onOpen(`play-${lesson.id}`)}>
+                    <span className="glyph w-14 sm:w-18" aria-hidden="true"><span className="glyph-char">{lesson.icon}</span></span>
                     <span className="min-w-0 break-words">
                       {lesson.title}
                       {stars[`${learning}:${lesson.id}`] !== undefined && (

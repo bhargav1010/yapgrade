@@ -155,7 +155,7 @@ export default function ChatView() {
       </div>
 
       <form className="flex gap-2 pt-2 pb-5" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <input ref={input} className="field !min-h-14 !border-2 !border-ink text-lg" aria-label="Your message" placeholder="Type anything, mistakes welcome"
+        <input ref={input} className="field !min-h-14 text-lg" aria-label="Your message" placeholder="Type anything, mistakes welcome"
           maxLength={500} autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn btn-primary !min-h-14" disabled={busy || !text.trim()}>Send</button>
       </form>
