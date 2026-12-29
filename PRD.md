@@ -30,6 +30,17 @@ Me and one friend. It runs locally first. No login, no database.
 - Listen (normal or slow), say it back, get up to 3 stars, then a short listening round
 - Best stars for each situation are saved in the browser
 
+**Idioms** (English only)
+- Next to Learn and Improve: meaning, example, voice, a story with the idiom
+
+**Grammar** (each language has its own lessons)
+- Parts of speech and confusing words: when to use each, an example, a common mistake
+- A daily quiz from completed lessons, with a streak; missed questions come back
+
+**Quiz**
+- Up to ten questions in different directions after a story, after corrections, and inside each idiom and grammar lesson
+- Missed questions can be practised again
+
 **History**
 - Past rounds grouped by day, with a daily streak and a delete button
 

@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
+import GrammarList from "./GrammarList";
+import IdiomList from "./IdiomList";
 import ModeSwitch from "./ModeSwitch";
 import TopicIcon from "./TopicIcon";
 import Stars from "./Stars";
 import { lessonsFor } from "@/lib/lessons";
+import { grammarFor } from "@/lib/grammar";
+import { IDIOMS } from "@/lib/idioms";
 import { SECTIONS, TOPICS } from "@/lib/topics";
+import { useLanguage } from "@/lib/useLanguage";
 import { useMode } from "@/lib/useMode";
 import { useStars } from "@/lib/useStars";
 import { maxStars } from "./LessonGame";
@@ -16,13 +21,20 @@ const STEP = 80; // topics drawn at a time; more appear as you scroll
 const saved = { count: STEP, top: 0, search: "" };
 
 export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void }) {
-  const list = useRef<HTMLDivElement>(null);
   const more = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState(() => saved.search);
   const [count, setCount] = useState(() => saved.count);
 
   const stars = useStars();
-  const { learning } = useMode();
+  const { mode, learning } = useMode();
+  const { id: language } = useLanguage();
+  const topics = mode === "learn" || mode === "improve"; // the other two have their own lists
+  const [heading, things] = {
+    learn: ["Pick a story", `${TOPICS.length.toLocaleString("en")} topics`],
+    improve: ["Choose a topic", `${TOPICS.length.toLocaleString("en")} topics`],
+    idioms: ["Pick an idiom", `${IDIOMS.length} idioms`],
+    grammar: ["Pick a lesson", `${grammarFor(language).length} lessons`],
+  }[mode];
 
   // Derived values are just calculated on each render; no pipe or observable needed.
   const term = search.trim().toLowerCase();
@@ -35,38 +47,44 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
   const total = sections.reduce((n, s) => n + s.topics.length, 0);
   const starts = sections.map((_, i) => sections.slice(0, i).reduce((n, s) => n + s.topics.length, 0));
 
-  useLayoutEffect(() => { list.current?.scrollTo(0, saved.top); }, []);
+  useLayoutEffect(() => {
+    if (saved.top) window.scrollTo(0, saved.top);
+    const keep = () => { saved.top = window.scrollY; };
+    window.addEventListener("scroll", keep, { passive: true });
+    return () => window.removeEventListener("scroll", keep);
+  }, []);
 
   // Draw the next batch shortly before you reach the end of the list.
   useEffect(() => {
     const target = more.current;
-    if (!target || count >= total) return;
+    if (!target || !topics || count >= total) return;
     const watcher = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) setCount((n) => (saved.count = n + STEP));
     }, { rootMargin: "600px" });
     watcher.observe(target);
     return () => watcher.disconnect();
-  }, [count, total]);
+  }, [count, total, topics]);
 
   function find(value: string) {
     saved.search = value;
     saved.count = STEP;
     setSearch(value);
     setCount(STEP);
-    list.current?.scrollTo(0, 0);
   }
 
   return (
-    <section className="home-topics mt-8 lg:mt-5">
-      <div className="grid items-center gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr]">
-        <h2 className="text-3xl">{learning ? "Pick a story" : "Choose a topic"}</h2>
-        {/* On a phone the two sections come first, then the title of what they show. */}
-        <div className="order-first sm:order-none"><ModeSwitch /></div>
-        <input type="search" aria-label="Search topics" className="field sm:col-span-2 lg:col-span-1 lg:max-w-xs lg:justify-self-end" value={search}
-          placeholder={`Search ${TOPICS.length.toLocaleString("en")} topics`} onChange={(e) => find(e.target.value)} />
+    <section className="mt-8">
+      <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr]">
+        <h2 className="text-3xl">{heading}</h2>
+        {/* On a small screen the sections come first, then the title of what they show. */}
+        <div className="order-first sm:col-span-2 lg:order-none lg:col-span-1"><ModeSwitch /></div>
+        <input type="search" aria-label="Search" className="field lg:max-w-xs lg:justify-self-end" value={search}
+          placeholder={`Search ${things}`} onChange={(e) => find(e.target.value)} />
       </div>
 
-      <div ref={list} className="topic-list" onScroll={(e) => { saved.top = e.currentTarget.scrollTop; }}>
+      <div className="topic-list">
+        {mode === "grammar" && <GrammarList language={language} term={term} onOpen={onOpen} />}
+        {mode === "idioms" && <IdiomList term={term} onOpen={onOpen} />}
         {lessons.length > 0 && (
           <section aria-label="Start here">
             <h3 className="topic-heading text-lg">Start here</h3>
@@ -87,7 +105,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
             </ul>
           </section>
         )}
-        {sections.map((section, s) => starts[s] < count && (
+        {topics && sections.map((section, s) => starts[s] < count && (
           <section key={section.name} aria-label={section.name}>
             <h3 className="topic-heading text-lg">{section.name}</h3>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -104,7 +122,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
             </ul>
           </section>
         ))}
-        {total === 0 && lessons.length === 0 && <p className="py-6 text-lg text-muted">Nothing matches “{search}”. Chat with Yap to get questions on any topic.</p>}
+        {topics && total === 0 && lessons.length === 0 && <p className="py-6 text-lg text-muted">Nothing matches “{search}”. Chat with Yap to get questions on any topic.</p>}
         <div ref={more} />
       </div>
     </section>

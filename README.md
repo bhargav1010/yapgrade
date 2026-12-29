@@ -54,18 +54,26 @@ The Topics screen has 100 hand-written topics in `lib/topics.ts` and about 1,000
 in `lib/packs.ts`.
 
 ## Learn and Improve
-Pick English, Hindi or Telugu in the header. The home screen has two sections:
+Pick English, Hindi or Telugu in the header. The home screen has these sections:
 
 - **Learn:** pick a situation or a topic. You get a story of two or three paragraphs: English,
   then the new language, then how it sounds. In English you get just the story, with useful phrases explained. Listen to it, then say five of its lines back for stars. The stars compare
   the words we heard with the line; they do not judge your accent.
 - **Improve:** talk freely or answer a question in that language, and get your mistakes corrected.
+- **Idioms** (English only): 121 idioms with a meaning and an example, written by hand in `lib/idioms.ts`. Listen, read a story with one, or use it yourself.
+- **Grammar**: short lessons, 34 for English and 16 each for Hindi and Telugu, on parts of speech and words people mix up (has/have/had, in/on/at), written by hand in `lib/grammar.ts`,
+  `lib/grammarHindi.ts` and `lib/grammarTelugu.ts`.
+  After your first lesson a daily quiz appears, with a streak. Questions you got wrong come back in it (`lib/useDaily.ts`).
+
+After a story, after your corrections in an idiom and in a grammar lesson you can take a quiz of up to ten questions: pick, listen, type, and put words in order.
+Each idiom and each grammar lesson has its quiz inside, after you have read it. What you miss can be practised again. `lib/quiz.ts` builds most questions from what you have just read; the coach writes the rest
+and then checks them (`lib/ai/quiz.ts`, two requests). Idiom and grammar quizzes use no requests.
 
 How it works:
 
 - Each story is written, then proofread, by the coach (two requests; one for English), and kept in your browser. It can still contain
   mistakes. `npx tsx scripts/proof-check.mts` measures the proofreading.
-- News and facts from Wikipedia are not shown on the home screen now. The code is still in `lib/today.ts` and `lib/useToday.ts`.
+- The icons come from a small font with only the emoji we use. After adding a new one, run `python3 scripts/emoji-font.py`.
 - Eight situations also have hand-written lines in `lib/lessons.ts`, for when the coach cannot be reached.
 - To try another text model, add `GEMINI_MODEL=...` to `.env.local`.
 - The whole story is read in one recording (`lib/ai/speak.ts`), which is then cut into its lines.

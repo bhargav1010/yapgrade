@@ -1,5 +1,5 @@
 // A story: two or three short paragraphs in English and in the language you are learning.
-// It can be about a topic, one of our situations, or something real from today (news or a fact).
+// It can be about a topic, one of our situations, or an idea from the chat.
 import { LANGUAGE_IDS, type LanguageId } from "./languages";
 import type { Lesson, Line } from "./lessons";
 import type { StoryIdea } from "./schema";
@@ -8,13 +8,7 @@ export type Story = {
   title: string;
   paragraphs: Line[][]; // each paragraph is a list of sentences, so any sentence can be played on its own
   words: Line[]; // a few useful words from the story
-  source?: string; // where a news story or fact comes from
 };
-
-// Something real from today's Wikipedia page. The id is also its address: /#news-123
-export type TodayItem = { id: string; kind: "news" | "fact"; text: string; when: string };
-
-export const TODAY_ID = /^(news|fact)-\d+$/;
 
 // A story you picked in the chat. Everything about it is in its address, so Back and reload just work:
 // /#tale-te-Finding a seat|You ask a passenger to move over.

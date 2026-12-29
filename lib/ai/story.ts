@@ -21,20 +21,15 @@ const storySchema = (script: RegExp | null) => z.object({
   words: z.array(lineIn(script)).min(3),
 });
 
-// "notes" are the facts for something real. Without them the coach makes up a situation.
-export type StoryAsk = { about: string; notes?: string; not?: string };
+export type StoryAsk = { about: string; not?: string }; // not = the title of a story you have already read
 
-export async function writeStory(language: LanguageId, { about, notes, not }: StoryAsk): Promise<Story> {
+export async function writeStory(language: LanguageId, { about, not }: StoryAsk): Promise<Story> {
   const { name } = LANGUAGES[language];
   const { script } = tutor(language);
-  const kind = notes
-    ? `The user message is a true piece of news or history. Retell it simply.
-- Use only facts from the message. Never add a fact, number, date, name, reason or feeling that is not there. Do not guess.
-- First paragraph: what happened. Next: who or what it is about, explained for someone who has never heard of it. If there is little to tell, 2 paragraphs are enough.`
-    : `The user message is a topic. Make up an ordinary, slightly funny situation about it, and tell it the way the learner would tell a friend: "I" as the speaker.
+  const kind = `The user message is a topic. Make up an ordinary, slightly funny situation about it, and tell it the way the learner would tell a friend: "I" as the speaker.
 - First paragraph: where I am and what is going on. Second: what goes wrong or gets interesting, with something I say and something I hear. Third: how it ends.
 - Exactly 3 paragraphs.${not ? `\n- The learner has already read "${not.replaceAll('"', "")}". Write about a clearly different situation.` : ""}`;
-  if (language === "en") return writeInEnglish(kind, notes ?? about, notes ? 0.2 : 0.7);
+  if (language === "en") return writeInEnglish(kind, about);
 
   const system = `You write short reading and speaking practice for a beginner in ${name}.
 ${kind}
@@ -46,8 +41,8 @@ ${kind}
 - "words": 5 useful words from the story, each with "en" (its meaning, 1 to 3 words), "text" and "roman".
 - "title": a short title in English, at most 6 words.
 Reply only with JSON.`;
-  const out = await askForJson([{ role: "system", content: system }, { role: "user", content: notes ?? about }], storySchema(script),
-    { temperature: notes ? 0.2 : 0.7, limits: { paragraphs: 3, words: 5 } });
+  const out = await askForJson([{ role: "system", content: system }, { role: "user", content: about }], storySchema(script),
+    { temperature: 0.7, limits: { paragraphs: 3, words: 5 } });
   const paragraphs = out.paragraphs.map((p) => p.sentences.slice(0, 4));
   if (paragraphs.flat().some((s) => !script?.test(s.text))) throw new CoachError(`I could not write this story in ${name}. Please try again.`);
 
@@ -64,7 +59,7 @@ const englishSchema = z.object({
 });
 
 // English needs no translation, so the story is a little richer and explains its useful phrases.
-async function writeInEnglish(kind: string, content: string, temperature: number): Promise<Story> {
+async function writeInEnglish(kind: string, content: string): Promise<Story> {
   const system = `You write short reading and speaking practice for someone who knows English and wants to sound more natural and confident.
 ${kind}
 - Each paragraph has 3 sentences, each at most 16 words. They are read out loud, so write natural spoken English with contractions.
@@ -73,7 +68,7 @@ ${kind}
 - "phrases": 5 useful phrases of 1 to 4 words, copied exactly from the story, each with its "meaning" in very simple English, at most 8 words.
 - "title": a short title, at most 6 words.
 Reply only with JSON.`;
-  const out = await askForJson([{ role: "system", content: system }, { role: "user", content }], englishSchema, { temperature, limits: { paragraphs: 3, phrases: 5 } });
+  const out = await askForJson([{ role: "system", content: system }, { role: "user", content }], englishSchema, { temperature: 0.7, limits: { paragraphs: 3, phrases: 5 } });
   const paragraphs = out.paragraphs.map((p) => p.sentences.slice(0, 4));
   const whole = paragraphs.flat().join(" ").toLowerCase();
   return {

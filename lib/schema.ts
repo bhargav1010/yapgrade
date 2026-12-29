@@ -63,6 +63,22 @@ export const questionsRequestSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(200)).min(1).max(10),
 });
 
+// What the browser may send to /api/quiz: the story you read, or the feedback you got.
+const some = z.string().trim().min(1).max(1000);
+export const quizRequestSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("story"), language: z.enum(LANGUAGE_IDS), title: some, lines: z.array(some).min(3).max(20) }),
+  z.object({
+    kind: z.literal("corrections"),
+    language: z.enum(LANGUAGE_IDS),
+    corrected: z.string().trim().min(1).max(5000),
+    polished: z.string().max(8000),
+    items: z.array(z.object({ original: z.string().max(1000), improved: z.string().max(1000), explanation: z.string().max(1000) })).max(4),
+    words: z.array(z.object({ original: z.string().max(1000), alternatives: z.array(z.string().max(1000)).max(3) })).max(5),
+  }),
+]);
+
+export type QuizRequest = z.infer<typeof quizRequestSchema>;
+
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
 // One word that was said wrong. "said" and "right" are spelled by sound, like WENZ-day.

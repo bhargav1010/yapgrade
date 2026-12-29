@@ -20,10 +20,10 @@ export const maxStars = (lesson: Lesson) => lesson.lines.length * 3 + QUIZ;
 
 const shuffle = <T,>(list: T[]) => list.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 
-type Props = { lesson: Lesson; language: Language; onClose: () => void; onNext?: () => void; back?: string; script?: string[] }; // script = every line in the recording these lines come from
+type Props = { lesson: Lesson; language: Language; onClose: () => void; onNext?: () => void; onQuiz?: () => void; back?: string; script?: string[] }; // script = every line in the recording these lines come from
 
 // One situation: hear each line, say it back for stars, then a quick listening round.
-export default function LessonGame({ lesson, language, onClose, onNext, back = "All topics", script = lesson.lines.map((l) => l.text) }: Props) {
+export default function LessonGame({ lesson, language, onClose, onNext, onQuiz, back = "All topics", script = lesson.lines.map((l) => l.text) }: Props) {
   const { lines } = lesson;
   const [step, setStep] = useState(0);
   const [earned, setEarned] = useState<number[]>([]); // best stars for each step
@@ -187,7 +187,8 @@ export default function LessonGame({ lesson, language, onClose, onNext, back = "
           <p className="mt-2 text-lg text-muted">{spoken > 0 ? `You said ${spoken} of ${lines.length} lines in ${language.name}.` : "Next time, try saying the lines out loud."}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <button className="btn btn-secondary" onClick={() => go(0)}>Play again</button>
-            <button className="btn btn-primary" onClick={onNext ?? onClose}>{onNext ? "Next situation" : back}</button>
+            <button className={`btn ${onQuiz ? "btn-secondary" : "btn-primary"}`} onClick={onNext ?? onClose}>{onNext ? "Next situation" : back}</button>
+            {onQuiz && <button className="btn btn-primary" onClick={onQuiz}>Take the quiz</button>}
           </div>
         </section>
       )}

@@ -3,16 +3,22 @@
 import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { Listener, Waver } from "./Chatter";
 import ChatView from "./ChatView";
+import GrammarView from "./GrammarView";
 import HomeExplorer from "./HomeExplorer";
+import IdiomView from "./IdiomView";
 import Pitch from "./Pitch";
 import PracticeView from "./PracticeView";
+import Quiz from "./Quiz";
 import StoryView from "./StoryView";
 import TopicStage from "./TopicStage";
 import { CHAT, openTopic, TOPIC_EVENT } from "@/lib/openTopic";
+import { dailyDrills, GRAMMAR_DAILY, grammarFor } from "@/lib/grammar";
+import { IDIOMS } from "@/lib/idioms";
 import { lessonsFor } from "@/lib/lessons";
 import { LANGUAGES } from "@/lib/languages";
-import { readTale, TODAY_ID } from "@/lib/stories";
+import { readTale } from "@/lib/stories";
 import { TOPICS } from "@/lib/topics";
+import { saveGrammarQuiz, useDaily } from "@/lib/useDaily";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMode } from "@/lib/useMode";
 import { useStars } from "@/lib/useStars";
@@ -28,7 +34,9 @@ export default function HomeScreen() {
 
   const language = useLanguage();
   const stars = useStars();
-  const { learning, switched } = useMode();
+  const { missed } = useDaily(language.id);
+  const grammar = grammarFor(language.id);
+  const { mode, learning, switched } = useMode();
   const lessons = learning ? lessonsFor(learning) : [];
   const playing = lessons.findIndex((l) => topicId === `play-${l.id}`);
 
@@ -54,6 +62,15 @@ export default function HomeScreen() {
     };
   }, []);
 
+  // Out of sight, the top of the page stops moving. That saves a phone's battery while you look through the topics.
+  const watchTop = useCallback((top: HTMLDivElement | null) => {
+    if (!top) return;
+    const root = document.documentElement;
+    const watcher = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) delete root.dataset.rest; else root.dataset.rest = "yes"; });
+    watcher.observe(top);
+    return () => { watcher.disconnect(); delete root.dataset.rest; };
+  }, []);
+
   const close = useCallback(() => openTopic(null), []);
 
   // Coming back from a topic: return the keyboard to the card it came from.
@@ -70,6 +87,24 @@ export default function HomeScreen() {
   // The big button opens the first situation you have not finished.
   const upNext = lessons.find((l) => stars[`${language.id}:${l.id}`] === undefined) ?? lessons[0];
 
+  // For idioms and grammar, the next one is the first after this that you have not completed yet.
+  const nextOf = <T extends { id: string }>(list: T[], from = -1) => {
+    const rest = [...list.slice(from + 1), ...list.slice(0, from + 1)];
+    return rest.find((x, i) => stars[x.id] === undefined && (from < 0 || i < list.length - 1)) ?? rest[0];
+  };
+  const start = mode === "idioms" ? nextOf(IDIOMS) : { id: mode === "grammar" ? nextOf(grammar).id : `play-${upNext?.id}`, text: mode === "grammar" ? nextOf(grammar).title : upNext?.title };
+  const startName = start.text && start.text[0].toUpperCase() + start.text.slice(1);
+
+  if (topicId) {
+    const completed = (id: string) => stars[id] !== undefined;
+    const idiom = language.id === "en" ? IDIOMS.findIndex((i) => i.id === topicId) : -1;
+    if (idiom >= 0) return <IdiomView key={topicId} idiom={IDIOMS[idiom]} known={IDIOMS.filter((i) => completed(i.id))} onClose={close} onNext={() => openTopic(nextOf(IDIOMS, idiom).id)} />;
+    const lesson = grammar.findIndex((l) => l.id === topicId);
+    if (lesson >= 0) return <GrammarView key={topicId} lesson={grammar[lesson]} language={language.id} onClose={close} onNext={() => openTopic(nextOf(grammar, lesson).id)} />;
+    if (topicId === GRAMMAR_DAILY && grammar.some((l) => completed(l.id))) {
+      return <Quiz key={language.id} title="Today’s quiz" source={{ kind: "grammar", pick: () => dailyDrills(grammar, missed, completed) }} language={language.id} back="All lessons" onClose={close} onFinish={(asked, wrong) => saveGrammarQuiz(language.id, asked, wrong, true)} />;
+    }
+  }
   if (topicId === CHAT) {
     return <ViewTransition enter="cards-back" exit="cards-away" default="none"><div><ChatView key={language.id} /></div></ViewTransition>;
   }
@@ -86,34 +121,30 @@ export default function HomeScreen() {
     );
   }
   if (topic && learning) return <StoryView key={`${language.id}:${topic.id}`} id={topic.id} title={topic.name} icon={topic.icon || "💬"} language={language} onClose={close} />;
-  if (topicId && learning && TODAY_ID.test(topicId)) {
-    const news = topicId.startsWith("news");
-    return <StoryView key={`${language.id}:${topicId}`} id={topicId} title={news ? "In the news" : "On this day"} icon={news ? "📰" : "💡"} language={language} onClose={close} />;
-  }
   if (topic) return <TopicStage key={topic.id} topic={topic} onClose={close} />;
 
   return (
-    <div className={talking ? "" : `home-fit ${switched ? "calm" : ""}`}>
+    <div className={!talking && switched ? "calm" : ""}>
       {talking && (
         <button className="btn btn-secondary pop-in mb-2" onClick={back}>← Back</button>
       )}
       <ViewTransition exit="hero-away" enter="hero-back" default="none">
-        <div className="relative">
+        <div ref={watchTop} className="relative">
           {!talking && (
             <>
-              <Waver className="pointer-events-none absolute bottom-0 left-0 hidden w-52 xl:block" />
-              <Listener className="pointer-events-none absolute right-0 bottom-0 hidden w-52 xl:block" />
+              <Waver className="pointer-events-none absolute bottom-0 left-0 hidden w-44 lg:block xl:w-52" />
+              <Listener className="pointer-events-none absolute right-0 bottom-0 hidden w-44 lg:block xl:w-52" />
             </>
           )}
-          {learning ? (
+          {mode !== "improve" ? (
             <div className="pop-in text-center">
-              <h1 className="mt-1 text-4xl sm:text-5xl"><span lang={language.id} className="marker">{language.freeTalk}</span></h1>
-              <Pitch learning />
-              <button className="orb mx-auto mt-10" aria-label={`Start: ${upNext.title}`} onClick={() => openTopic(`play-${upNext.id}`)}>
+              <h1 className="mt-1 text-4xl sm:text-5xl"><span lang={learning ? language.id : "en"} className="marker">{mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk}</span></h1>
+              {learning ? <Pitch learning /> : <p className="pop-in mt-3 text-lg text-muted">{mode === "grammar" ? language.id === "en" ? "Has or had? In or on? Learn the rule, then try it." : `See how ${language.name} works, one small rule at a time.` : "See what it means, hear it, then use it yourself."}</p>}
+              <button className="orb mx-auto mt-10" aria-label={`Start: ${startName}`} onClick={() => openTopic(start.id)}>
                 <span className="orb-blob" /><span className="orb-blob" />
                 <span className="orb-core"><svg viewBox="0 0 24 24" className="size-12" aria-hidden="true" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M8 5.500v13l10.500-6.500Z" /></svg></span>
               </button>
-              <p className="relative mt-6 font-bold">Start: {upNext.title}</p>
+              <p className="relative mt-6 font-bold">{mode === "idioms" || mode === "grammar" ? "Next" : "Start"}: {startName}</p>
             </div>
           ) : <PracticeView
             key={session}
@@ -128,7 +159,7 @@ export default function HomeScreen() {
           />}
           {/* Smaller screens: the pair sits under the button. */}
           {!talking && (
-            <div className="mx-auto flex max-w-sm justify-between xl:hidden">
+            <div className="mx-auto flex max-w-sm justify-between lg:hidden">
               <Waver className="w-32" />
               <Listener className="w-32" />
             </div>
@@ -137,7 +168,7 @@ export default function HomeScreen() {
       </ViewTransition>
       {!talking && (
         <ViewTransition exit="cards-away" enter="cards-back" default="none">
-          <div className="contents-fit"><HomeExplorer onOpen={openTopic} /></div>
+          <div><HomeExplorer onOpen={openTopic} /></div>
         </ViewTransition>
       )}
     </div>

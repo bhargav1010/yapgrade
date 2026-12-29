@@ -30,17 +30,10 @@
   @media (max-width: 639px) { .topic-row { gap: 8px; padding-inline: 8px; font-size: 14px; } }
   .topic-row:hover, .topic-row:focus-visible { border-color: var(--color-ink); background: linear-gradient(135deg, #fff 40%, color-mix(in srgb, var(--color-accent) 24%, #fff) 75%, color-mix(in srgb, var(--color-warm) 38%, #fff)); box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--color-accent) 45%, rgb(0 0 0 / 40%)); }
 
-  /* On a computer the home screen fills the window, and only the list of topics scrolls. */
+  /* The whole home page scrolls under the header. A group's title stays in view while you pass its cards. */
   .topic-list { margin-inline: -8px; padding: 0 8px 32px; }
   .topic-list ul { padding-top: 8px; } /* room for a card to lift without touching the heading */
   .topic-heading { position: sticky; top: 68px; z-index: 1; margin-inline: -8px; padding: 14px 8px 4px; background: var(--color-page); }
-  @media (min-width: 1024px) {
-    .home-fit { display: flex; flex-direction: column; height: calc(100dvh - 69px); min-height: 660px; margin-block: -32px; padding-top: 20px; }
-    .home-fit .contents-fit { display: flex; flex: 1; min-height: 0; }
-    .home-fit .home-topics { display: flex; flex: 1; min-width: 0; flex-direction: column; min-height: 0; }
-    .topic-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); } /* scrollbar at the window edge */
-    .topic-heading { top: 0; }
-  }
 
   /* Yap's button in the header: the robot peeks out over the edge. */
   .yap-button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 2px 18px 2px 10px; border: 2px solid var(--color-ink);
@@ -83,13 +76,28 @@
   .language-item:focus-visible { outline-offset: -2px; }
   .language-item[aria-checked="true"] { background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent) 38%, #fff), color-mix(in srgb, var(--color-warm) 55%, #fff)); }
 
-  /* Learn and Improve: a pale track with a gradient thumb that slides under the chosen one. */
-  .mode { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 4px;
-          border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); }
-  .mode::before { content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 999px; background: var(--blend); }
-  .mode[data-mode="improve"]::before { transform: translateX(100%); }
-  .mode button { position: relative; min-height: 40px; padding: 4px 28px; border-radius: 999px; font-weight: 700; color: var(--color-muted); }
+  /* Learn, Improve, Idioms and Grammar: drawn characters. The chosen one is coloured in and steps forward,
+     and one highlighter stroke slides under its name. */
+  .mode { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); width: 100%; }
+  @media (min-width: 640px) { .mode { width: calc(var(--count) * 116px); margin-inline: auto; } }
+  .mode::before { content: ""; position: absolute; bottom: 6px; left: 0; width: calc(100% / var(--count)); height: 12px; transform: translateX(calc(var(--at) * 100%));
+                  background: linear-gradient(90deg, var(--color-accent), var(--color-warm)) center / 84px 100% no-repeat; }
+  .mode button { --mode-fill: #fff; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px 2px;
+                 border-radius: 16px; font-size: 18px; font-weight: 700; color: var(--color-muted); }
+  .mode button[aria-pressed="true"] { --mode-fill: initial; }
   .mode button[aria-pressed="true"], .mode button:hover { color: var(--color-ink); }
+  .mode-art { width: 60px; overflow: visible; transform: scale(.86); transform-origin: 50% 100%; }
+  .mode button[aria-pressed="true"] .mode-art { transform: scale(1.08); }
+  .mode-art :is(.m-page, .m-mouth, .m-wave, .m-piece) { transform-box: fill-box; transform-origin: center; }
+  .mode-art .m-page { transform-origin: 0 100%; }
+  .m-cat { transform: translateY(28px); } /* only the ears and eyes look out of the bag */
+  .mode button:hover .m-cat { transform: translateY(16px); }
+  .mode button[aria-pressed="true"] .m-cat { transform: none; }
+  .m-piece { transform: rotate(-24deg); } /* not in its place yet */
+  .mode button:hover .m-piece { transform: rotate(-10deg); }
+  .mode button[aria-pressed="true"] .m-piece { transform: none; }
+  .m-wave { opacity: 0; }
+  .mode button:is(:hover, [aria-pressed="true"]) .m-wave { opacity: 1; }
 
   /* A story. The sentence being read is marked in all three rows. */
   .sentence { display: inline; border-radius: 6px; text-align: left; font-weight: inherit; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
@@ -159,7 +167,16 @@
     27%, 100% { opacity: 0; transform: translateY(-100%); }
   }
 
-  .mode::before { transition: transform 380ms cubic-bezier(.3, 1.4, .5, 1); }
+  .mode::before { transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1); }
+  .mode-art, .m-cat, .m-piece { transition: transform 420ms cubic-bezier(.3, 1.9, .5, 1); }
+  .mode button:active .mode-art { transform: scale(.8); }
+  /* They act once when chosen, and again when you point at them. */
+  .mode button:is(:hover, [aria-pressed="true"]) .m-page { animation: m-page 900ms ease-in-out; }
+  .mode button:is(:hover, [aria-pressed="true"]) .m-mouth { animation: m-talk 220ms ease-in-out 6 alternate; }
+  .mode button:is(:hover, [aria-pressed="true"]) .m-wave { animation: m-wave 660ms ease-out 2; }
+  @keyframes m-page { 50% { transform: scaleX(-1); } }
+  @keyframes m-talk { from { transform: scaleY(.3); } to { transform: scaleY(1.5); } }
+  @keyframes m-wave { from { opacity: 0; transform: scaleX(.8); } }
   .sentence { transition: background-color 200ms, box-shadow 200ms; }
 
   /* --- The lesson game --- */
@@ -200,8 +217,12 @@
   @keyframes orb-swell { 50% { scale: 1.07; } }
   @keyframes orb-bar { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
 
+  /* You scrolled past the top of the home screen: what you cannot see rests, and so does the header robot. */
+  [data-rest] :is(.c-bubble, .c-arm, .c-head, .c-dot, .c-blink, .d-blink, .orb-blob, .orb-bars i, .pitch-words, .pitch-words > span),
+  [data-rest] .yap-button:not(:hover) :is(.bot-head, .bot-antenna, .bot-eyes) { animation-play-state: paused; }
+
   /* --- Arrivals --- */
-  .pop-in { animation: pop-in 480ms cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  .pop-in { animation: pop-in 480ms cubic-bezier(.3, 1.5, .5, 1) backwards; /* not "both": hundreds of cards that hold on to it slow a phone down */ animation-delay: calc(var(--i, 0) * 55ms); }
   @keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.94); } }
 
   .marker { animation: draw 700ms 250ms ease-out both; }

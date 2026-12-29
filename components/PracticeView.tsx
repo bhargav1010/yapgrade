@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CorrectedText, FeedbackPanel } from "./FeedbackView";
+import Quiz from "./Quiz";
 import Recorder from "./Recorder";
 import Sounds from "./Sounds";
 import Thinking from "./Thinking";
@@ -34,6 +35,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
   const [error, setError] = useState("");
   const [result, setResult] = useState<Feedback | null>(null);
   const [sounds, setSounds] = useState<SoundCheck | null>(null); // English only
+  const [quiz, setQuiz] = useState(false);
   const [round, setRound] = useState(0); // a new round gives a fresh recorder
 
   function clear() {
@@ -62,6 +64,10 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
     } finally {
       setLoading(false);
     }
+  }
+
+  if (quiz && result) {
+    return <Quiz title="From your corrections" source={{ kind: "corrections", feedback: result, language }} language={language} back="Back to your answer" onClose={() => setQuiz(false)} />;
   }
 
   return (
@@ -106,6 +112,10 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
             <div className="mt-6">
               <CorrectedText original={heard} feedback={result} />
               {sounds && <Sounds job={sounds} />}
+              <section className="stage mt-6 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <p className="text-lg"><b>Make it stick.</b> Ten quick questions from your corrections.</p>
+                <button className="btn btn-primary" onClick={() => setQuiz(true)}>Take the quiz</button>
+              </section>
               <div className="mt-6 flex flex-wrap gap-2">
                 <button className="btn btn-secondary" onClick={() => { clear(); setRound(round + 1); }}>
                   Try again

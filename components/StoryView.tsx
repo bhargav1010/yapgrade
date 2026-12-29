@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import LessonGame from "./LessonGame";
+import Quiz from "./Quiz";
 import Robot from "./Robot";
 import type { Language } from "@/lib/languages";
 import type { Lesson } from "@/lib/lessons";
-import { savedStory, saveStory, storyLesson, TODAY_ID, type Story } from "@/lib/stories";
+import { savedStory, saveStory, storyLesson, type Story } from "@/lib/stories";
 import { isReady, loadVoice, Player } from "@/lib/voice";
 
 type Props = {
@@ -29,13 +30,13 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [game, setGame] = useState<Lesson | null>(null);
+  const [quiz, setQuiz] = useState(false);
   const [now, setNow] = useState(""); // the sentence being read out: "paragraph-sentence"
   const [voiceError, setVoiceError] = useState("");
   const player = useRef(new Player());
   const latest = useRef(0); // which press of a Listen button we are on
   const heading = useRef<HTMLHeadingElement>(null);
   const missing = story === null;
-  const real = TODAY_ID.test(id);
 
   useEffect(() => {
     if (!missing) return;
@@ -66,7 +67,7 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
   useEffect(() => {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
-  }, [missing, game]);
+  }, [missing, game, quiz]);
   useEffect(() => { const p = player.current; return () => p.stop(); }, []);
 
   // One recording for the whole story: its sentences, then its words.
@@ -95,7 +96,10 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
     if (mine === latest.current) setNow("");
   }
 
-  if (game) return <LessonGame lesson={game} script={story ? script : undefined} language={language} back={story ? "Back to the story" : undefined} onClose={story ? () => setGame(null) : onClose} onNext={onNext} />;
+  if (quiz && story) {
+    return <Quiz title={story.title} source={{ kind: "story", story, language: learning }} script={script} language={learning} back="Back to the story" onClose={() => setQuiz(false)} />;
+  }
+  if (game) return <LessonGame onQuiz={story ? () => { setGame(null); setQuiz(true); } : undefined} lesson={game} script={story ? script : undefined} language={language} back={story ? "Back to the story" : undefined} onClose={story ? () => setGame(null) : onClose} onNext={onNext} />;
 
   const top = <button className="btn btn-secondary" onClick={onClose}><span aria-hidden="true">←</span> {back}</button>;
 
@@ -177,11 +181,12 @@ export default function StoryView({ id, title, icon, language, about, back = "Al
 
       <div className="mt-8 flex flex-wrap items-center gap-2">
         <button className="btn btn-primary" onClick={() => { hush(); setGame(storyLesson(id.replace(/^play-/, ""), icon, story)); }}>Now you say it</button>
-        {!real && <button className="btn btn-secondary" onClick={() => { hush(); setNot(story.title.slice(0, 100)); setStory(null); }}>New story</button>}
+        <button className="btn btn-primary" onClick={() => { hush(); setQuiz(true); }}>Take the quiz</button>
+        <button className="btn btn-secondary" onClick={() => { hush(); setNot(story.title.slice(0, 100)); setStory(null); }}>New story</button>
         {onNext && <button className="btn btn-secondary" onClick={onNext}>Next situation</button>}
       </div>
       <p className="mt-4 text-sm text-muted">
-        {story.source ? <>Retold by AI from <a className="underline" href={story.source} target="_blank" rel="noreferrer">Wikipedia</a> (CC BY-SA). Check the page before you quote it.</> : "Written by AI, so a sentence may sometimes sound a little off."}
+        Written by AI, so a sentence may sometimes sound a little off.
       </p>
     </div>
   );
