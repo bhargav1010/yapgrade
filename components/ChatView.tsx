@@ -54,7 +54,7 @@ export default function ChatView() {
         {empty ? (
           <div className="flex flex-col items-center text-center">
             <Yap className="w-16" />
-            <h1 className="mt-6 text-4xl sm:text-5xl">What’s on your mind?</h1>
+            <h1 className="mt-6 text-4xl sm:text-5xl">What’s on <span className="hl">your mind?</span></h1>
             <p className="mt-4 max-w-md text-lg text-muted">Name a topic to talk about, or say what you want to learn, like “bus talk in Telugu”. Yap fixes your {language.name} on the way.{language.id !== "en" && " You can type in English too."}</p>
           </div>
         ) : (

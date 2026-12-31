@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import DeliveryReport from "./DeliveryReport";
-import { CorrectedText } from "./FeedbackView";
+import { CorrectedText, HowBuilt } from "./FeedbackView";
+import Plan from "./Plan";
 import Recorder from "./Recorder";
 import Screen from "./Screen";
 import Thinking from "./Thinking";
@@ -10,6 +11,7 @@ import { countFixes, getFeedback } from "@/lib/coach";
 import { measure, total, withoutHums, type Delivery } from "@/lib/delivery";
 import type { Feedback } from "@/lib/schema";
 import { saveTalk } from "@/lib/talks";
+import { suggest, type TechniqueId } from "@/lib/techniques";
 import { useLanguage } from "@/lib/useLanguage";
 
 const ROUNDS = [
@@ -20,8 +22,9 @@ const ROUNDS = [
 type Round = { text: string; delivery: Delivery; feedback: Feedback | null };
 
 // The same talk three times, each time shorter. You get corrections after the first round, and see what changed at the end.
-export default function Rounds({ question, freeTalk = false, back, onClose, onOther }: { question: string; freeTalk?: boolean; back?: string; onClose: () => void; onOther?: () => void }) {
+export default function Rounds({ question, freeTalk = false, plan, back, onClose, onOther }: { question: string; freeTalk?: boolean; plan?: TechniqueId | null; back?: string; onClose: () => void; onOther?: () => void }) {
   const { id: language, name } = useLanguage();
+  const [technique, setTechnique] = useState<TechniqueId | null>(() => (plan !== undefined ? plan : suggest(question)));
   const [rounds, setRounds] = useState<Round[]>([]);
   const [speaking, setSpeaking] = useState(true); // false = looking at the round you finished
   const [checking, setChecking] = useState(false);
@@ -45,7 +48,7 @@ export default function Rounds({ question, freeTalk = false, back, onClose, onOt
     setChecking(true);
     setError("");
     try {
-      const feedback = await getFeedback({ question, level: "intermediate", freeTalk, language, transcript: text }, delivery);
+      const feedback = await getFeedback({ question, level: "intermediate", freeTalk, language, technique, transcript: text }, delivery);
       setRounds(all.map((r, i) => (i === all.length - 1 ? { ...r, feedback } : r)));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
@@ -67,6 +70,7 @@ export default function Rounds({ question, freeTalk = false, back, onClose, onOt
       {speaking ? (
         <div key={at} className="slide mt-6 text-center">
           <p className="text-lg">{ROUNDS[at].tip}</p>
+          {!freeTalk && <Plan technique={technique} onChange={setTechnique} />}
           <Recorder language={language} seconds={ROUNDS[at].seconds} disabled={false} onStart={() => {}} onTranscript={done} />
           {rounds[0]?.feedback && (
             <details className="card mx-auto mt-6 max-w-2xl p-5 text-left">
@@ -86,6 +90,7 @@ export default function Rounds({ question, freeTalk = false, back, onClose, onOt
               {error && <><p role="alert" className="mt-4 rounded-card bg-error-bg p-4 text-error">{error}</p><button className="btn btn-secondary mt-3" onClick={() => check(rounds)}>Try feedback again</button></>}
             </section>
           )}
+          {last.feedback?.structure && <div className="mt-6"><HowBuilt structure={last.feedback.structure} language={language} /></div>}
           {!finished && <DeliveryReport delivery={last.delivery} language={language} corrected={last.feedback?.corrected} />}
           <div className="mt-6 flex flex-wrap gap-2">
             {finished ? (

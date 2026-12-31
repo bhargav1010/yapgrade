@@ -3,10 +3,12 @@
 import { useState } from "react";
 import Fixed, { addedStyle, removedStyle } from "./Fixed";
 import { diffWords } from "@/lib/diff";
+import type { LanguageId } from "@/lib/languages";
 import type { Feedback } from "@/lib/schema";
+import { TECHNIQUES } from "@/lib/techniques";
 
-const TICK = <svg viewBox="0 0 24 24" className="mt-1 size-5 shrink-0 text-success" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>;
-const EMPTY = <svg viewBox="0 0 24 24" className="mt-1 size-5 shrink-0 text-muted" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3"><circle cx="12" cy="12" r="8" /></svg>;
+const TICK = <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success-bg text-success"><svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg></span>;
+const EMPTY = <span aria-hidden="true" className="size-7 shrink-0 rounded-full border-2 border-dashed border-[#94a3b8]" />;
 
 // Below the recorder: your whole answer with the fixes marked, then a richer version.
 export function CorrectedText({ original, feedback }: { original: string; feedback: Feedback }) {
@@ -34,8 +36,33 @@ export function CorrectedText({ original, feedback }: { original: string; feedba
   );
 }
 
+// The steps of your technique: your own words for each one, or a way to begin the ones you missed.
+export function HowBuilt({ structure, language }: { structure: NonNullable<Feedback["structure"]>; language: LanguageId }) {
+  const { name, steps } = TECHNIQUES[structure.technique];
+  const done = structure.said.filter(Boolean).length;
+  return (
+    <section className="card pop-in p-5" style={{ "--i": 4 } as React.CSSProperties}>
+      <h2 className="text-2xl">How you built it</h2>
+      <p className="mt-1 text-muted">{name} · {done === steps.length ? "every step is there" : `${done} of ${steps.length} steps`}</p>
+      <ol className="mt-3 space-y-3">
+        {steps.map((step, i) => (
+          <li key={step.name} className="flex gap-3">
+            {structure.said[i] ? TICK : EMPTY}
+            <span className="min-w-0">
+              <b>{step.name}</b>{!structure.said[i] && <span className="text-muted"> is missing</span>}
+              {structure.said[i] ? <span lang={language} className="block text-muted">“{structure.said[i]}”</span>
+                : <span className="block">You could start with <span lang={language} className="font-bold text-primary-dark">“{step.start[language]}”</span></span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {structure.tip && <p className="mt-3 border-t border-line pt-3">{structure.tip}</p>}
+    </section>
+  );
+}
+
 // Right-hand panel: quick view of mistakes and better words.
-export function FeedbackPanel({ feedback }: { feedback: Feedback }) {
+export function FeedbackPanel({ feedback, language }: { feedback: Feedback; language: LanguageId }) {
   return (
     <aside aria-label="Feedback" className="space-y-4">
       <section className="card pop-in p-5" style={{ "--i": 3 } as React.CSSProperties}>
@@ -59,20 +86,7 @@ export function FeedbackPanel({ feedback }: { feedback: Feedback }) {
         </ul>
       </section>
 
-      {feedback.structure && (
-        <section className="card pop-in p-5" style={{ "--i": 4 } as React.CSSProperties}>
-          <h2 className="text-2xl">How you built it</h2>
-          <ul className="mt-2 space-y-3">
-            {feedback.structure.parts.map((part) => (
-              <li key={part.name} className="flex gap-3">
-                {part.said ? TICK : EMPTY}
-                <span className="min-w-0"><b>{part.name}</b>{part.said ? <span className="block text-muted">“{part.said}”</span> : <span className="text-muted"> is missing</span>}</span>
-              </li>
-            ))}
-          </ul>
-          {feedback.structure.tip && <p className="mt-3 border-t border-line pt-3">{feedback.structure.tip}</p>}
-        </section>
-      )}
+      {feedback.structure && <HowBuilt structure={feedback.structure} language={language} />}
 
       <section className="card pop-in p-5" style={{ "--i": 5 } as React.CSSProperties}>
         <h2 className="text-2xl">Words you can use</h2>

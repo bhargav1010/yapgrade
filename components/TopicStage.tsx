@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import TopicIcon from "./TopicIcon";
 import type { Topic } from "@/lib/topics";
+import { suggest, TECHNIQUES } from "@/lib/techniques";
 import { useLanguage } from "@/lib/useLanguage";
 
 const STEPS = 11; // how many bubbles the random picker hops through
@@ -58,7 +59,7 @@ export default function TopicStage({ topic, onClose }: { topic: Topic; onClose: 
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
             <TopicIcon topic={topic} className="w-16" />
-            <h1 ref={title} tabIndex={-1} className="mt-4 text-3xl outline-none sm:text-4xl">{topic.name}</h1>
+            <h1 ref={title} tabIndex={-1} className="mt-4 text-4xl outline-none">{topic.name}</h1>
             <p className="mt-3 text-lg">{language.id === "en" ? topic.quip : `Pick a question and answer it in ${language.name}.`}</p>
             <button className="btn btn-primary mt-6" onClick={surprise} disabled={picked !== null}>
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -74,7 +75,10 @@ export default function TopicStage({ topic, onClose }: { topic: Topic; onClose: 
           {topic.questions.map((text, index) => (
             <li key={text} className="pop-in" style={{ "--i": index + 2 } as React.CSSProperties}>
               <Link href={href(index)} className={`bubble ${picked === index ? "is-picked" : ""}`}>
-                <span className="text-lg sm:text-xl">{text}</span>
+                <span className="min-w-0">
+                  <span className="block text-lg sm:text-xl">{text}</span>
+                  <span className="mt-1 block text-sm text-muted">Technique: <b>{TECHNIQUES[suggest(text)].name}</b></span>
+                </span>
                 <span className="bubble-go" aria-hidden="true">Talk</span>
               </Link>
             </li>

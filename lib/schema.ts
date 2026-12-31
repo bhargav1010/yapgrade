@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LANGUAGE_IDS, type LanguageId } from "./languages";
 import type { Line } from "./lessons";
+import { keyOf, TECHNIQUE_IDS, type Step } from "./techniques";
 
 // One Zod schema gives us both runtime validation and the TypeScript type.
 // A TypeScript interface alone disappears at runtime, so it cannot check an AI reply.
@@ -26,16 +27,17 @@ export const feedbackSchema = z.object({
     .max(5),
   strength: z.string(),
   nextStep: z.string(),
-  // How the answer was built. "said" is your own words for that part, or "" when it is missing. null = does not apply.
-  structure: z.object({ parts: z.array(z.object({ name: z.string(), said: z.string() })), tip: z.string() }).nullable(),
+  // How the answer was built. "said" is your own words for that step, or "" when it is missing. null = does not apply.
+  structure: z.object({ technique: z.enum(TECHNIQUE_IDS), said: z.array(z.string()), tip: z.string() }).nullable(),
 });
 
 // What the model fills in after the mistakes are fixed. lib/ai/analyze.ts turns it into the feedback above.
-export const reviewSchema = feedbackSchema.pick({ polished: true, meaning: true, words: true, strength: true, nextStep: true }).extend({
+// Each technique has its own steps, so each one gets its own fields.
+export const reviewSchema = (steps: Step[]) => feedbackSchema.pick({ polished: true, meaning: true, words: true, strength: true, nextStep: true }).extend({
   style: z
     .array(z.object({ original: z.string(), improved: z.string(), explanation: z.string(), example: z.string() }))
     .max(2),
-  structure: z.object({ fits: z.boolean(), point: z.string(), reason: z.string(), example: z.string(), ending: z.string(), tip: z.string() }),
+  structure: z.object({ fits: z.boolean(), steps: z.object(Object.fromEntries(steps.map((s) => [keyOf(s.name), z.string()]))), tip: z.string() }),
 });
 
 export type Feedback = z.infer<typeof feedbackSchema>;
@@ -46,6 +48,7 @@ export const analyzeRequestSchema = z.object({
   level: z.enum(["beginner", "intermediate", "advanced"]),
   transcript: z.string().trim().min(1).max(3000),
   freeTalk: z.boolean(),
+  technique: z.enum(TECHNIQUE_IDS).nullable(), // how you planned to build the answer. null = no plan
   language: z.enum(LANGUAGE_IDS),
 });
 

@@ -1,13 +1,21 @@
 // Server only: reviews one spoken answer, in two steps: first fix the mistakes, then suggest nicer wording.
 import { askForJson } from "./ask";
-import { correct } from "./correct";
+import { correct, type Correction } from "./correct";
 import { buildMessages } from "../prompt";
 import { reviewSchema, type AnalyzeRequest, type Feedback } from "../schema";
 import { plain } from "../plain";
+import { keyOf, TECHNIQUES } from "../techniques";
 
 export async function analyze(input: AnalyzeRequest): Promise<Feedback> {
   const { corrected, fixes } = await correct(input.transcript, input.language);
-  const review = await askForJson(buildMessages(input, corrected), reviewSchema, { limits: { style: 2, words: 5 } });
+  return review(input, corrected, fixes);
+}
+
+// The second step on its own, so scripts/technique-check.mts can test it.
+export async function review(input: AnalyzeRequest, corrected: string, fixes: Correction["fixes"]): Promise<Feedback> {
+  const technique = input.technique ?? "prep";
+  const { steps } = TECHNIQUES[technique];
+  const review = await askForJson(buildMessages(input, corrected), reviewSchema(steps), { limits: { style: 2, words: 5 } });
 
   const lower = input.transcript.toLowerCase();
   const errors = fixes.slice(0, input.level === "beginner" ? 2 : 4).map((f) => ({
@@ -39,18 +47,24 @@ export async function analyze(input: AnalyzeRequest): Promise<Feedback> {
       .map((w) => ({ ...w, alternatives: w.alternatives.slice(0, 3) })),
     strength: review.strength,
     nextStep: review.nextStep,
-    structure: input.freeTalk || !review.structure.fits ? null : { parts: partsOf(review.structure, [input.transcript, corrected]), tip: review.structure.tip.trim() },
+    // With a plan on the screen you always see how it went. Without one, only when the question asks for it.
+    structure: input.freeTalk || (!input.technique && !review.structure.fits) ? null : {
+      technique,
+      said: stepsSaid(steps.map((s) => s.name), review.structure.steps, [input.transcript, corrected]),
+      tip: review.structure.tip.trim(),
+    },
   };
 }
 
-// A part counts only when its words were really said, and not already used for another part.
-function partsOf(found: Record<"point" | "reason" | "example" | "ending", string>, texts: string[]) {
+// A step counts only when its words were really said, and not already used for another step.
+function stepsSaid(names: string[], found: Record<string, string>, texts: string[]): string[] {
   const said = texts.map(plain);
   const used = new Set<string>();
-  return (["point", "reason", "example", "ending"] as const).map((key) => {
-    const words = plain(found[key]);
+  return names.map((name) => {
+    const quote = found[keyOf(name)] ?? "";
+    const words = plain(quote);
     const real = words !== "" && !used.has(words) && said.some((t) => t.includes(words));
     used.add(words);
-    return { name: { point: "Your point", reason: "A reason", example: "An example", ending: "A clear ending" }[key], said: real ? found[key].trim() : "" };
+    return real ? quote.trim() : "";
   });
 }

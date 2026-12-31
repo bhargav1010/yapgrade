@@ -91,6 +91,12 @@ How it works:
 
 To add a language, start at `lib/languages.ts`.
 
+## Speaking techniques
+Improve suggests one of 12 techniques for every question, such as PREP, STAR or "What? So what? Now what?" (`lib/techniques.ts`).
+You see it in the topic's list of questions, and its steps stay above the microphone while you speak. You can change it, or talk without a plan.
+Simple rules on the words of the question make the choice, so it uses no requests. Free talk has no plan.
+`npx tsx scripts/technique-check.mts` checks how well the coach finds the steps (16 requests).
+
 ## How you spoke
 After every talk in Improve you also see:
 
@@ -99,7 +105,8 @@ After every talk in Improve you also see:
 - **Your voice:** how far it moves between low and high notes, and the longest flat stretch (`lib/modulation.ts`). No requests, and it works in every language.
   Below it, Yap says your corrected answer with clear ups and downs (one voice request, when you press Listen). Then you say it, and see before and after (`components/BetterVoice.tsx`).
   A long answer is cut to its first sentences. It measures movement only, not feelings. Loudness is left out, because the browser evens out the microphone volume.
-- **How you built it:** your point, a reason, an example and an ending. It comes with the feedback, and a part counts only when its words were really said.
+- **How you built it:** the steps of your speaking technique, in your own words, and a way to begin each step you missed.
+  It comes with the feedback (no extra request), and a step counts only when its words were really said.
 - **Change the tone:** your answer said casually, politely and professionally. One request, when you press a tone.
 
 ## Pronunciation

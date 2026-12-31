@@ -2,6 +2,7 @@
 
 import { memo, startTransition, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import GroupHeading from "./GroupHeading";
+import Headline from "./Headline";
 import GrammarList from "./GrammarList";
 import IdiomList from "./IdiomList";
 import TopicIcon from "./TopicIcon";
@@ -83,7 +84,7 @@ export default function HomeExplorer({ onOpen }: { onOpen: (id: string) => void 
   return (
     <section className="mt-8">
       <div className="grid items-center gap-3 sm:grid-cols-2">
-        <h2 className="text-2xl sm:text-3xl">{heading}</h2>
+        <h2 className="text-3xl sm:text-4xl"><Headline text={heading} /></h2>
         <input type="search" aria-label="Search" className="field sm:max-w-sm sm:justify-self-end" value={search}
           placeholder={`Search ${things}`} onChange={(e) => find(e.target.value)} />
       </div>

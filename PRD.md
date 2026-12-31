@@ -26,7 +26,8 @@ Me and one friend. It runs locally first. No login, no database.
 - "Try again" (same question) and "Next question"
 
 **How you spoke** (after every talk)
-- Speed, long pauses, filler words, repeated words, the ups and downs of the voice; the structure of the answer; the answer in three tones
+- Speed, long pauses, filler words, repeated words, the ups and downs of the voice; the answer in three tones
+- Speaking techniques (PREP, STAR and 10 more): one suggested for every topic question, its steps shown while you speak, then checked in the feedback
 
 **Ways to practise** (in Improve)
 - Role play with follow-up questions and a review; 30-second challenge; the same talk in 2 minutes, 90 and 60 seconds
@@ -75,14 +76,14 @@ Me and one friend. It runs locally first. No login, no database.
 | Surface | #FFFFFF |
 | Text / Muted | #0F172A / #475569 |
 | Primary (buttons, chosen) | #2563EB on white, #EFF6FF behind |
-| Welcome panel | #0F172A |
+| Welcome panel | #0B1220 with two blue lights, #60A5FA for the blue words |
 | Card groups (tile / icon) | #DBEAFE / #1D4ED8, #CCFBF1 / #0F766E, #EDE9FE / #6D28D9, #FEF3C7 / #B45309, #FFE4E6 / #BE123C |
 | Error | #B91C1C on #FEF2F2 |
 | Success | #166534 on #DCFCE7 |
 | Border | #E2E8F0 |
 
-Lato for headings and body. Minimum text 14 px.
-Professional and plain: thin borders, 12 px card corners, 8 px buttons, no gradients or cartoons, one line style for icons. Movement means something: voice waves, lines being read, a correction happening, quiz answers. No bouncing. Works on desktop and mobile widths.
+Lato for body, Lato Black (900) for headings, with the last words of a big title in blue. Minimum text 14 px.
+Clean and bold, like the reel: 20 px card corners, 12 px buttons, soft shadows, a soft blue light at the top of the page, no cartoons, one line style for icons. Movement means something: voice waves, lines being read, a correction happening, quiz answers. No bouncing. Works on desktop and mobile widths.
 Mark mistakes with strikethrough and arrows, not colour alone.
 
 ## 6. Stack

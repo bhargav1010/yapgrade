@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import DeliveryReport from "./DeliveryReport";
 import { CorrectedText, FeedbackPanel } from "./FeedbackView";
+import Headline from "./Headline";
+import Plan from "./Plan";
 import Quiz from "./Quiz";
 import Recorder from "./Recorder";
 import Rounds from "./Rounds";
@@ -18,6 +20,7 @@ import type { Level } from "@/lib/levels";
 import type { Feedback } from "@/lib/schema";
 import { checkSounds, type SoundCheck } from "@/lib/sounds";
 import type { Topic } from "@/lib/topics";
+import { suggest, type TechniqueId } from "@/lib/techniques";
 import { surprise as anyQuestion } from "@/lib/ways";
 
 type Props = {
@@ -49,6 +52,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [shown, setShown] = useState(!surprise);
   const [passing, setPassing] = useState(""); // the questions that fly by before yours
+  const [technique, setTechnique] = useState<TechniqueId | null>(() => (freeTalk ? null : suggest(question)));
   const [round, setRound] = useState(0); // a new round gives a fresh recorder
 
   function clear() {
@@ -85,7 +89,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
     setLoading(true);
     setError("");
     try {
-      setResult(await getFeedback({ question, level, freeTalk, language, transcript: text }, how));
+      setResult(await getFeedback({ question, level, freeTalk, language, technique, transcript: text }, how));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
@@ -97,7 +101,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
     return <Quiz title="From your corrections" source={{ kind: "corrections", feedback: result, language }} language={language} back="Back to your answer" onClose={() => setQuiz(false)} />;
   }
 
-  if (again) return <Rounds question={question} freeTalk={freeTalk} back="Back to your answer" onClose={() => setAgain(false)} />;
+  if (again) return <Rounds question={question} freeTalk={freeTalk} plan={technique} back="Back to your answer" onClose={() => setAgain(false)} />;
 
   return (
     <>
@@ -110,12 +114,13 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
           <div className="pop-in text-center">
             {topic && !heard && <TopicIcon topic={topic} className="mx-auto mb-4 w-14" />}
             {label && <p className="text-muted">{label}</p>}
-            <h1 className={`mt-1 text-3xl sm:text-4xl ${surprise && !heard ? "grid min-h-28 place-items-center sm:min-h-24" : ""}`}>
-              {shown ? <span lang={language} className={surprise ? "landed" : undefined}>{question}</span> : passing ? <span key={passing} aria-hidden="true" className="passing">{passing}</span> : "Ready?"}
+            <h1 className={`mt-1 text-4xl sm:text-5xl ${surprise && !heard ? "grid min-h-28 place-items-center sm:min-h-24" : ""}`}>
+              {shown ? <span lang={language} className={surprise ? "landed" : undefined}>{freeTalk ? <Headline text={question} words={2} /> : question}</span> : passing ? <span key={passing} aria-hidden="true" className="passing">{passing}</span> : "Ready?"}
             </h1>
             {topic && language !== "en" && <p className="mt-3 text-lg text-muted">Answer in {languageName}. Simple words are fine.</p>}
             {intro}
           </div>
+          {!freeTalk && shown && <Plan technique={technique} onChange={setTechnique} />}
 
           <div className="mt-4">
             {/* Speaking goes straight to feedback: no extra clicks. */}
@@ -161,7 +166,7 @@ export default function PracticeView({ label, topic, question, nextHref, level, 
           )}
         </div>
 
-        {result && <FeedbackPanel feedback={result} />}
+        {result && <FeedbackPanel feedback={result} language={language} />}
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 // Fonts are installed from npm and served by our own app, so no Google request is needed.
 import "@fontsource/lato/400.css";
 import "@fontsource/lato/700.css";
+import "@fontsource/lato/900.css";
 import "./fonts/icons.css"; // line icons for the topics, see scripts/emoji-font.py
 import "./globals.css";
 

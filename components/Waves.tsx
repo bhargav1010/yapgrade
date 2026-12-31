@@ -8,7 +8,7 @@ const wave = (height: number) => {
 export default function Waves() {
   return (
     <svg viewBox="0 0 2880 120" preserveAspectRatio="none" className="waves" aria-hidden="true" fill="none" stroke="currentColor">
-      {[70, 44, 24].map((height, i) => <path key={height} d={wave(height)} strokeWidth="1.500" vectorEffect="non-scaling-stroke" opacity={0.55 - i * 0.14} style={{ "--i": i } as React.CSSProperties} />)}
+      {[70, 44, 24].map((height, i) => <path key={height} d={wave(height)} strokeWidth={3 - i * 0.8} vectorEffect="non-scaling-stroke" opacity={0.8 - i * 0.25} style={{ "--i": i } as React.CSSProperties} />)}
     </svg>
   );
 }

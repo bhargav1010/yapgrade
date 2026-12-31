@@ -154,8 +154,8 @@ export default function HomeScreen() {
             <div key={mode} className="hero grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-14">
               <Waves />
               <div>
-                <h1 lang={learning ? language.id : "en"} className="text-4xl sm:text-5xl">
-                  {(mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk).split(" ").map((word, i) => <Fragment key={i}><span className="rise inline-block" style={{ "--i": i } as React.CSSProperties}>{word}</span> </Fragment>)}
+                <h1 lang={learning ? language.id : "en"} className="text-5xl sm:text-6xl">
+                  {(mode === "idioms" ? "Speak in idioms" : mode === "grammar" ? "Which word, when?" : language.freeTalk).split(" ").map((word, i, all) => <Fragment key={i}><span className={`rise inline-block ${i >= all.length - 2 ? "hl" : ""}`} style={{ "--i": i } as React.CSSProperties}>{word}</span> </Fragment>)}
                 </h1>
                 <div className="rise" style={{ "--i": 4 } as React.CSSProperties}>
                 {learning ? <Pitch learning /> : <p className="mt-3 text-lg text-muted">{mode === "grammar" ? language.id === "en" ? "Has or had? In or on? Learn the rule, then try it." : `See how ${language.name} works, one small rule at a time.` : "See what it means, hear it, then use it yourself."}</p>}

@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import { diffWords } from "@/lib/diff";
 
-export const removedStyle = "rounded bg-error-bg px-1 text-error line-through";
-export const addedStyle = "rounded bg-success-bg px-1 font-bold text-success no-underline";
+export const removedStyle = "rounded-md bg-error-bg px-1.5 text-error line-through";
+export const addedStyle = "rounded-md bg-success-bg px-1.5 font-bold text-success no-underline";
 
 const TURN = 700; // milliseconds for one fix
 const MOST = 4500; // for all of them, so a long answer does not keep you waiting
